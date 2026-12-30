@@ -108,9 +108,10 @@ export class StaffView {
     const top = Math.max(...song.notes.map(n => n.pos)), low = Math.min(...song.notes.map(n => n.pos));
     this.popupAt = Math.max(7.6, (top - BOTTOM_LINE) / 2 + 2.6);
     this.hintAt = Math.max(5.2, (BOTTOM_LINE - low) / 2 + 1.9);
-    const above = this.popupAt + 3.3, below = this.hintAt + (hints === 'tabs' ? 5 : song.words && hints ? 2.8 : 1.2);
+    const above = this.popupAt + 3.3, below = this.hintAt + (hints === 'tabs' ? 10.7 : song.words && hints ? 2.8 : 1.2);
     const g = this.g = size ?? Math.max(5, Math.min(20, this.h / (above + below), this.w / 34));
     this.bottom = (this.h + (above - below) * g) / 2;
+    this.tabTop = hints === 'tabs' ? this.bottom + g * (this.hintAt - 0.6) : null;
     return g;
   }
 
@@ -201,9 +202,10 @@ export class StaffView {
       if (last) ctx.fillRect(x + 0.4 * g, Y(26), 0.4 * g, 4 * g);
     });
 
-    // Playhead
-    ctx.fillStyle = `rgba(255,171,74,${(0.12 + 0.16 * beatGlow).toFixed(3)})`; ctx.fillRect(playX - g * 0.75, 0, g * 1.5, h);
-    ctx.fillStyle = ACCENT; ctx.fillRect(playX - 1, 0, 2, h);
+    // Playhead, stopping above the large ocarina tab
+    const lineEnd = hints === 'tabs' ? this.tabTop + 5 * g : h;
+    ctx.fillStyle = `rgba(255,171,74,${(0.12 + 0.16 * beatGlow).toFixed(3)})`; ctx.fillRect(playX - g * 0.75, 0, g * 1.5, lineEnd);
+    ctx.fillStyle = ACCENT; ctx.fillRect(playX - 1, 0, 2, lineEnd);
 
     const visible = n => X(n.beat + n.beats) > -2 * g && X(n.beat) < w + 2 * g;
     const colorOf = i => results[i] ? COLORS[results[i].grade] : i === liveIndex ? COLORS.perfect : INK;
@@ -238,21 +240,25 @@ export class StaffView {
       });
     });
     if (hints === 'tabs') {
-      // A chart for each note to come, and a large one on the left for the note to play now.
-      const top = this.bottom + g * (this.hintAt - 0.6), current = song.notes.find(n => n.beat + n.beats > now);
+      // A chart under every note, all the way across, and a large one below for the note to play now.
+      const top = this.tabTop, current = song.notes.find(n => n.beat + n.beats > now);
+      const notes = song.notes, gap = i => notes[i + 1] ? (notes[i + 1].beat - notes[i].beat) * spread : 99;
+      const fits = i => Math.min(5.8, gap(i) - 0.4);
       ctx.textAlign = 'center';
-      song.notes.forEach((n, i) => {
-        const x = X(n.beat), next = song.notes[i + 1], size = g * Math.min(5.8, next ? (next.beat - n.beat) * ppb / g - 0.4 : 5.8);
-        if (x < playX - g || x > w + 4 * g) return;
+      notes.forEach((n, i) => {
+        const x = X(n.beat), size = g * Math.min(fits(i), i ? 2 * gap(i - 1) - 0.5 - fits(i - 1) : 99);   // never touching a neighbour
+        if (x < -4 * g || x > w + 4 * g) return;
+        ctx.globalAlpha = n.beat + n.beats <= now ? 0.5 : 1;   // already played
         this.ocarina(n.midi, x - size / 2, top, size, n === current ? ACCENT : '#e6cfd6');
         ctx.fillStyle = INK; ctx.font = `700 ${Math.max(11, g)}px Figtree, system-ui, sans-serif`;
         ctx.fillText(n.name.slice(0, -1), x, top + 4.6 * g);
       });
-      const big = Math.min(9 * g, playX - 4.4 * g);
-      if (current && big > 4 * g) {
-        this.ocarina(current.midi, playX - 3.6 * g - big, top, big, ACCENT);
-        ctx.fillStyle = INK; ctx.font = `800 ${g * 1.7}px Figtree, system-ui, sans-serif`;
-        ctx.fillText(current.name.slice(0, -1), playX - 3.6 * g - big * 0.2, top + big * 0.52);
+      ctx.globalAlpha = 1;
+      if (current) {
+        const big = 9.6 * g, x = Math.max(g, playX - big / 2), y = top + 5.5 * g;
+        this.ocarina(current.midi, x, y, big, ACCENT);
+        ctx.fillStyle = INK; ctx.font = `800 ${g * 1.8}px Figtree, system-ui, sans-serif`;
+        ctx.fillText(current.name.slice(0, -1), x + big * 0.83, y + big * 0.5);
       }
     }
     song.beams.forEach(b => { if (visible(b[0]) || visible(b[b.length - 1])) this.beam(b, X, n => colorOf(song.notes.indexOf(n.of ?? n))); });
@@ -291,7 +297,7 @@ export class StaffView {
     const { ctx, h, g, Y } = this;
     const fade = ctx.createLinearGradient(headEnd - g, 0, headEnd + g, 0);
     fade.addColorStop(0, PAPER); fade.addColorStop(1, CLEAR);
-    ctx.fillStyle = fade; ctx.fillRect(0, 0, headEnd + g, h);
+    ctx.fillStyle = fade; ctx.fillRect(0, 0, headEnd + g, this.tabTop === null ? h : this.tabTop - 0.3 * g);   // tabs scroll on underneath
     ctx.fillStyle = LINE;
     for (let i = 0; i < 5; i++) ctx.fillRect(0, Math.round(Y(18 + i * 2)), headEnd, 1.25);
 
