@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BardQuest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Varnished-wood surround, cool white music paper for the staff. */
+:root{
+  color-scheme:dark;
+  --wood:#34130d; --wood-2:#4a1d13; --edge:#7c3a24; --text:#fbeee6; --dim:#d9b5a4;
+  --amber:#f2a14a; --amber-ink:#2b0f07; --good:#6fdcae; --warn:#ffc862; --bad:#ff9a97;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--wood);color:var(--text);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--edge);background:var(--wood-2);border-radius:8px;padding:9px 16px;font-weight:600}
+button:hover:enabled{border-color:var(--amber)}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+button.main:hover{background:#ffb767}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.screen{max-width:960px;margin:0 auto;padding:28px 24px 56px}
+.screen.slim{max-width:640px}
+.bar{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.bar h1{font-size:clamp(1.7rem,5vw,2.5rem);margin-right:auto}
+.lead{margin:-8px 0 24px;color:var(--dim);max-width:56ch}
+#home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:36px}
+#home h1{font-size:clamp(3.4rem,13vw,7.5rem);line-height:.95;padding:10px 0 18px;background:repeating-linear-gradient(var(--edge) 0 2px,transparent 2px 24%)}
+#home p{margin:18px 0 0;font-size:1.15rem;color:var(--dim)}
+.choices{display:flex;flex-direction:column;gap:12px;width:min(340px,100%)}
+.choices button{font-size:1.25rem;padding:14px 22px;text-align:left}
+#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.song{display:flex;flex-direction:column;text-align:left;border-radius:12px;padding:16px 18px;font-weight:400}
+.song b{font-size:1.2rem;line-height:1.25}
+.song>span{color:var(--dim);font-size:.9rem}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;padding-top:14px}
+.grades small{display:block;color:var(--dim);font-size:.8rem}
+.grades strong{font-size:1.25rem;line-height:1.2}
+.grades .none{color:var(--edge)}
+#speeds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+#speeds button{display:flex;flex-direction:column;text-align:left;border-radius:12px;padding:16px;font-weight:400;border-width:2px}
+#speeds b{font-size:1.25rem}
+#speeds span{color:var(--dim);font-size:.9rem}
+#speeds .high{color:var(--text);font-size:1.35rem;font-weight:700;margin-top:14px;line-height:1.2}
+#speeds [aria-pressed=true]{border-color:var(--amber);background:#5d2717}
+#start{font-size:1.25rem;padding:12px 40px}
+#resetNote{margin:0;color:var(--good)}
+#setup .row{margin-bottom:26px}
+.panel h2{font-size:1.45rem;margin-top:14px}
+#setup details .panel{padding-top:8px}
+.panel{display:flex;flex-direction:column;gap:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--amber)}
+#ocarinaRow{max-width:420px;margin:0 0 22px}
+.field small{grid-column:1/-1;color:var(--dim)}
+.field select,.field input[type=number]{background:var(--wood-2);border:1px solid var(--edge);border-radius:6px;padding:6px 8px;max-width:250px}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--amber);flex:none}
+.check small{display:block;color:var(--dim)}
+dialog{width:min(760px,94vw);max-height:92vh;background:var(--wood);color:var(--text);border:1px solid var(--edge);border-radius:12px;padding:24px}
+dialog::backdrop{background:rgba(15,4,2,.7)}
+dialog p{margin:10px 0}
+dialog .help{color:var(--dim);font-size:.92rem}
+dialog textarea{width:100%;height:42vh;background:#1f0a06;color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace;margin-bottom:12px}
+#error{max-width:640px;margin:20px auto 0!important}
+#edError,#error{background:#5d1a1a;border:1px solid var(--bad);border-radius:8px;padding:12px 14px;margin:0}
+
+.tuner{display:flex;align-items:center;gap:14px}
+.tuner output{font:800 1.9rem/1 "Bodoni Moda",Georgia,serif;width:3.2ch;flex:none}
+.dial{position:relative;flex:1;height:30px;min-width:90px;border-bottom:2px solid var(--edge)}
+.dial::before{content:"";position:absolute;left:calc(50% - 1px);bottom:0;width:2px;height:16px;background:var(--dim)}
+.dial::after{content:"";position:absolute;left:35%;width:30%;bottom:-2px;height:2px;background:var(--good)}
+.dial i{position:absolute;bottom:0;width:4px;height:28px;margin-left:-2px;left:50%;border-radius:2px;background:var(--amber);opacity:0}
+.tuner .cents{width:8.5ch;flex:none;color:var(--dim);font-size:.9rem}
+
+#play{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.hud{display:flex;align-items:center;gap:12px 32px;padding:14px 22px;flex-wrap:wrap}
+.hud h2{font-size:1.35rem;margin-right:auto}
+.stat{line-height:1.15}
+.stat b{display:block;font-size:1.5rem}
+.stat span{color:var(--dim);font-size:.85rem}
+#lanes{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lane{position:relative;flex:1;min-height:0}
+.lane canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lane p{position:absolute;right:12px;top:4px;margin:0;color:#ffd9b0;font-weight:700}
+#group{display:flex;flex-direction:column;gap:14px}
+.foot{display:flex;align-items:center;gap:14px 28px;padding:14px 22px;flex-wrap:wrap}
+.foot .tuner{flex:1;min-width:270px;max-width:520px}
+.foot .row{margin-left:auto}
+#healthRow{display:flex;align-items:center;gap:12px;padding:0 22px 12px}
+#healthRow span{font-weight:700;font-size:.9rem}
+#health{position:relative;flex:1;height:28px;border-radius:9px;background:#1a0a12;border:2px solid var(--edge);overflow:hidden}
+#health::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 3px),#1a0a12 calc(5% - 3px) 5%)}
+#health i{display:block;height:100%;width:50%;background:#3ff0a5;transition:width .18s}
+#health.mid i{background:#ffc14d}
+#health.low i{background:#ff5b6e}
+#health.max{border-color:var(--amber);box-shadow:0 0 14px var(--amber)}
+#health.dead{border-color:var(--bad);opacity:.6}
+#health .hurt{animation:hurt .3s}
+#health .heal{animation:heal .25s}
+@keyframes hurt{from{filter:brightness(2.2) saturate(0)}}
+@keyframes heal{from{filter:brightness(1.5)}}
+#health.low{border-color:var(--bad);animation:warn .5s infinite alternate}
+@keyframes warn{to{box-shadow:0 0 16px #ff5b6e}}
+.bump{animation:bump .18s}
+@keyframes bump{40%{transform:scale(1.25)}}
+#streak{transform-origin:left bottom;color:var(--amber)}
+#letter{font:800 clamp(6rem,20vw,10rem)/.9 Figtree,system-ui,sans-serif;color:var(--amber);letter-spacing:-.04em;margin:8px 0}
+#letter.F{color:var(--bad)}
+#banner{font-size:1.5rem;font-weight:700;margin:0 0 18px;color:var(--good)}
+#tally{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 24px;padding:0;list-style:none;font-weight:700}
+#tally b{font-size:1.4rem;margin-left:6px}
+details{margin:0 0 26px}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
+#credit{color:var(--dim);font-size:.85rem;margin-top:34px}
+#credit a{color:inherit}
+@media (prefers-reduced-motion:reduce){#health.low,#health i,.bump{animation:none!important}}
+#stage{position:relative;flex:1;min-height:0;display:flex}
+#cover{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff1e2;font:800 5rem "Bodoni Moda",Georgia,serif;padding-bottom:42vh}
+
+#results{max-width:820px;margin:0 auto;padding:44px 24px}
+#results details{margin-top:28px}
+#results h2{font-size:clamp(2rem,5vw,3rem)}
+.scores{display:flex;flex-wrap:wrap;gap:18px 44px;margin-bottom:26px}
+.scores b{font-size:2.1rem}
+#reports h3{font-size:1.25rem;margin:0 0 8px}
+.advice{padding-left:20px;margin:0 0 26px;max-width:62ch}
+.advice li{margin-bottom:6px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 28px;padding:0;list-style:none}
+.strip li{border:1px solid var(--edge);border-radius:6px;padding:5px 8px;min-width:62px;text-align:center;font-size:.8rem;color:var(--dim);line-height:1.3}
+.strip b{display:block;font-size:1rem;color:var(--good)}
+.strip .ok b,.strip .rough b{color:var(--warn)}
+.strip .miss b{color:var(--bad)}
+@media (max-width:520px){#speeds{grid-template-columns:1fr}#speeds .high{margin-top:4px}}
+@media (max-width:760px){.hud{gap:8px 20px}.stat b{font-size:1.15rem}}
+</style>
+</head>
+<body>
+<p id="error" role="alert" hidden></p>
+<main id="home" class="screen">
+  <div><h1>BardQuest</h1><p>Play a real cello, a real ocarina, or sing. The game listens.</p></div>
+  <div class="choices">
+    <button class="main" id="goCello">Play cello</button>
+    <button class="main" id="goVoice">Sing</button>
+    <button class="main" id="goOcarina">Play ocarina</button>
+    <button id="goTuner">Tuner</button>
+    <button id="goOptions">Options</button>
+  </div>
+</main>
+
+<main id="pick" class="screen" hidden>
+  <div class="bar"><button id="pickBack">Back</button><h1 id="pickTitle"></h1><button id="addSong">Add a song</button></div>
+  <p class="lead" id="intro"></p>
+  <div class="field" id="ocarinaRow" hidden><label for="ocarina">Your ocarina</label><select id="ocarina"><option value="c">C</option><option value="f">F, lower than a C</option><option value="f-high">F, higher than a C</option></select><small>Fingerings stay the same. The notes, piano and listening change to match.</small></div>
+  <div id="songs"></div>
+</main>
+
+<main id="setup" class="screen slim" hidden>
+  <div class="bar"><button id="setupBack">Back</button><h1 id="setupTitle"></h1><button id="setupOptions">Options</button></div>
+  <p class="lead" id="setupBy"></p>
+  <div id="speeds" role="group" aria-label="Difficulty"></div>
+  <div class="row"><button class="main" id="start">Play</button><button id="listen">Hear it first</button><button id="editSong" hidden>Edit this song</button></div>
+  <div class="panel">
+    <div class="field" id="singersRow"><label for="singers">Singers</label><select id="singers"><option value="1">1</option><option value="2">2 (duet)</option><option value="3">3 parts</option><option value="4">4 parts</option></select><small id="singersHelp"></small></div>
+    <details id="more"><summary id="moreLabel"></summary>
+      <div class="panel">
+        <div class="field"><label for="key">Key</label><select id="key"></select></div>
+        <label class="check" id="octaveUpRow"><input type="checkbox" id="octaveUp"><span>One octave higher</span></label>
+        <div id="partRows" class="panel"></div>
+        <div class="field" id="hearRow"><label for="hearPart">Hear it first plays</label><select id="hearPart"></select></div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<main id="tuner" class="screen slim" hidden>
+  <div class="bar"><button id="tunerBack">Back</button><h1>Tuner</h1></div>
+  <div class="tuner" id="menuTuner"><output>–</output><div class="dial"><i></i></div><span class="cents num">Play a note</span></div>
+</main>
+
+<main id="options" class="screen slim" hidden>
+  <div class="bar"><button id="optionsBack">Back</button><h1>Options</h1></div>
+  <div class="panel">
+    <h2>Game</h2>
+    <div class="field"><label for="level">Scoring</label><select id="level"></select></div>
+    <div class="field"><label for="death">When health runs out</label><select id="death"></select></div>
+    <label class="check"><input type="checkbox" id="anyOctave"><span>Accept any octave<small>A right note counts even if it's higher or lower than written. For cello, ocarina and solo singing; groups always need the written octave.</small></span></label>
+    <h2>Music on screen</h2>
+    <label class="check"><input type="checkbox" id="hints"><span>Show hints<small>String and finger for cello (D1 is D string, first finger), note names for singing, finger holes for ocarina</small></span></label>
+    <label class="check"><input type="checkbox" id="treble"><span>Treble clef for cello</span></label>
+    <label class="check"><input type="checkbox" id="trebleVoice"><span>Treble clef for singing</span></label>
+    <h2>Sound</h2>
+    <div class="field"><label for="piano">Piano accompaniment</label><span class="num" id="pianoOut"></span><input type="range" id="piano" min="0" max="100" step="5"><small>On speakers, keep it quieter than you are so the mic can hear you.</small></div>
+    <label class="check"><input type="checkbox" id="click"><span>Metronome</span></label>
+    <label class="check"><input type="checkbox" id="guide"><span>Play the tune along with me<small>Needs headphones, or the mic will score the game's own notes</small></span></label>
+    <h2>Microphone</h2>
+    <div class="field" id="micField" hidden><label for="mic">Microphone</label><select id="mic"></select></div>
+    <div class="field"><label for="offset">Mic delay</label><span class="num" id="offsetOut"></span><input type="range" id="offset" min="0" max="400" step="5"><small>If good notes are marked late, raise this. The results page can set it for you.</small></div>
+    <div class="field"><label for="a4">A tuned to (Hz)</label><input type="number" id="a4" min="415" max="450"></div>
+    <h2>High scores</h2>
+    <div class="row"><button id="resetScores">Reset all scores</button></div>
+    <p id="resetNote" role="status" hidden>All high scores erased.</p>
+  </div>
+  <p id="credit">Piano: <a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, trimmed and filtered as it plays.</p>
+</main>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <h2 id="edTitle">My song</h2>
+  <p>Load a song file or type one here. It stays in this browser and isn't uploaded anywhere.</p>
+  <p class="help"><b>F#3:1.5</b> is a note and its length in beats (1 if left out). <b>R</b> is a rest and <b>|</b> ends a bar. In the words, <b>-</b> joins syllables and <b>_</b> holds the last one. Chords and words are optional.</p>
+  <textarea id="edText" spellcheck="false" aria-label="Song"></textarea>
+  <p id="edError" role="alert" hidden></p>
+  <div class="row"><button class="main" id="edSave">Save song</button><button id="edLoad">Load a file</button><button id="edDelete">Delete</button><button id="edCancel">Cancel</button></div>
+  <input type="file" id="edFile" accept=".txt,text/plain" hidden>
+</dialog>
+
+<main id="play" hidden>
+  <div class="hud">
+    <h2 id="title"></h2>
+    <div class="stat"><b class="num" id="points">0</b><span>points</span></div>
+    <div class="stat" id="streakStat"><b class="num" id="streak">0</b><span id="mult">combo</span></div>
+    <div class="stat"><b class="num" id="acc">–</b><span>accuracy</span></div>
+  </div>
+  <div id="healthRow"><span id="healthLabel">Health</span><div id="health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100"><i id="healthFill"></i></div></div>
+  <div id="stage"><div id="lanes"></div><div id="cover" aria-live="polite"></div></div>
+  <div class="foot">
+    <div class="tuner" id="playTuner"><output>–</output><div class="dial"><i></i></div><span class="cents num"></span></div>
+    <div class="row"><button id="pause">Pause</button><button id="restart">Restart</button><button id="quit">Quit</button></div>
+  </div>
+</main>
+
+<main id="results" hidden>
+  <h2 id="resTitle"></h2>
+  <div id="letter" role="img"></div>
+  <p id="banner"></p>
+  <div class="scores" id="scores"></div>
+  <ul id="tally"></ul>
+  <p id="unsaved" hidden>This browser is blocking storage, so your scores will be lost when you close the page.</p>
+  <div class="row"><button class="main" id="again">Play again</button><button id="changeSpeed">Change speed</button><button id="back">All songs</button><button id="fixDelay" hidden></button></div>
+  <details><summary>Practice notes</summary><div class="scores" id="moreScores"></div><div id="reports"></div></details>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
