@@ -34,19 +34,30 @@ button.main:hover{background:#ffb767}
 .lead{margin:-8px 0 24px;color:var(--dim);max-width:56ch}
 #home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:36px}
 #home h1{font-size:clamp(3.4rem,13vw,7.5rem);line-height:.95;padding:10px 0 18px;background:repeating-linear-gradient(var(--edge) 0 2px,transparent 2px 24%)}
-#home p{margin:18px 0 0;font-size:1.15rem;color:var(--dim)}
 .choices{display:flex;flex-direction:column;gap:12px;width:min(340px,100%)}
 .choices button{font-size:1.25rem;padding:14px 22px;text-align:left}
 #songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+#songs h3{grid-column:1/-1;margin:14px 0 0}
 .song{display:flex;flex-direction:column;text-align:left;border-radius:12px;padding:16px 18px;font-weight:400}
 .song b{font-size:1.2rem;line-height:1.25}
 .song>span{color:var(--dim);font-size:.9rem}
+.song{scroll-margin:16px 0 150px}
+.song.picked{border-color:var(--amber);background:#5d2717;box-shadow:0 0 0 1px var(--amber)}
+#pick{padding-bottom:0}
+#picker{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding:14px 0;background:var(--wood);border-top:1px solid var(--edge)}
+#chooseSong{flex:1}
+kbd.string{display:none;gap:4px;align-items:center;justify-content:center;height:18px;margin-left:12px;vertical-align:-3px}
+kbd.string i{width:1px;height:100%;background:currentColor;opacity:.6}
+kbd.string i.on{width:5px;border-radius:2px;opacity:1}
+.strings kbd.string{display:inline-flex}
 .grades{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;padding-top:14px}
 .grades small{display:block;color:var(--dim);font-size:.8rem}
 .grades strong{font-size:1.25rem;line-height:1.2}
 .grades .none{color:var(--edge)}
-#speeds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+#speeds{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:22px}
 #speeds button{display:flex;flex-direction:column;text-align:left;border-radius:12px;padding:16px;font-weight:400;border-width:2px}
+#speeds button{position:relative}
+#speeds kbd{position:absolute;right:14px;top:18px}
 #speeds b{font-size:1.25rem}
 #speeds span{color:var(--dim);font-size:.9rem}
 #speeds .high{color:var(--text);font-size:1.35rem;font-weight:700;margin-top:14px;line-height:1.2}
@@ -60,7 +71,9 @@ button.main:hover{background:#ffb767}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .field{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
 .field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--amber)}
-#ocarinaRow{max-width:420px;margin:0 0 22px}
+#ocarinaRow{max-width:420px;margin:0 0 14px}
+#matchRow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 22px}
+#matchNote{margin:0;color:var(--dim)}
 .field small{grid-column:1/-1;color:var(--dim)}
 .field select,.field input[type=number]{background:var(--wood-2);border:1px solid var(--edge);border-radius:6px;padding:6px 8px;max-width:250px}
 .check{display:flex;gap:10px;align-items:flex-start}
@@ -132,6 +145,17 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 #results h2{font-size:clamp(2rem,5vw,3rem)}
 .scores{display:flex;flex-wrap:wrap;gap:18px 44px;margin-bottom:26px}
 .scores b{font-size:2.1rem}
+#phraseBox{margin-bottom:28px}
+#phraseBox h3{font-size:1.25rem;margin:0}
+#phraseHelp{margin:2px 0 14px;color:var(--dim)}
+#phrases{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+#phrases button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:start;text-align:left;border-radius:12px;padding:14px 16px;font-weight:400}
+#phrases .worst{border-color:var(--amber);background:#5d2717}
+#phrases strong{font-size:1.3rem;line-height:1.2}
+#phrases span{grid-column:1/-1;color:var(--dim);font-size:.9rem}
+#phrases .good,#phrases .practised{color:var(--good)}
+#phrases .fair{color:var(--warn)}
+#phrases .poor{color:var(--bad)}
 #reports h3{font-size:1.25rem;margin:0 0 8px}
 .advice{padding-left:20px;margin:0 0 26px;max-width:62ch}
 .advice li{margin-bottom:6px}
@@ -140,14 +164,14 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .strip b{display:block;font-size:1rem;color:var(--good)}
 .strip .ok b,.strip .rough b{color:var(--warn)}
 .strip .miss b{color:var(--bad)}
-@media (max-width:520px){#speeds{grid-template-columns:1fr}#speeds .high{margin-top:4px}}
+@media (max-width:520px){#chooseSong{order:-1;flex-basis:100%}#prevSong,#nextSong{flex:1}#speeds{grid-template-columns:1fr}#speeds .high{margin-top:4px}}
 @media (max-width:760px){.hud{gap:8px 20px}.stat b{font-size:1.15rem}}
 </style>
 </head>
 <body>
 <p id="error" role="alert" hidden></p>
 <main id="home" class="screen">
-  <div><h1>BardQuest</h1><p>Play a real cello, a real ocarina, or sing. The game listens.</p></div>
+  <h1>BardQuest</h1>
   <div class="choices">
     <button class="main" id="goCello">Play cello</button>
     <button class="main" id="goVoice">Sing</button>
@@ -160,12 +184,14 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 <main id="pick" class="screen" hidden>
   <div class="bar"><button id="pickBack">Back</button><h1 id="pickTitle"></h1><button id="addSong">Add a song</button></div>
   <p class="lead" id="intro"></p>
-  <div class="field" id="ocarinaRow" hidden><label for="ocarina">Your ocarina</label><select id="ocarina"><option value="c">C</option><option value="f">F, lower than a C</option><option value="f-high">F, higher than a C</option></select><small>Fingerings stay the same. The notes, piano and listening change to match.</small></div>
+  <div class="field" id="ocarinaRow" hidden><label for="ocarina">Your ocarina</label><select id="ocarina"></select><small>Fingerings stay the same. The notes, piano and listening change to match.</small></div>
+  <div id="matchRow" hidden><button id="match">Match my ocarina</button><p id="matchNote" role="status"></p></div>
   <div id="songs"></div>
+  <div id="picker"><button id="prevSong">Previous<kbd data-string="G"></kbd></button><button class="main" id="chooseSong"></button><button id="nextSong">Next<kbd data-string="D"></kbd></button></div>
 </main>
 
 <main id="setup" class="screen slim" hidden>
-  <div class="bar"><button id="setupBack">Back</button><h1 id="setupTitle"></h1><button id="setupOptions">Options</button></div>
+  <div class="bar"><button id="setupBack">Back<kbd data-string="A"></kbd></button><h1 id="setupTitle"></h1><button id="setupOptions">Options</button></div>
   <p class="lead" id="setupBy"></p>
   <div id="speeds" role="group" aria-label="Difficulty"></div>
   <div class="row"><button class="main" id="start">Play</button><button id="listen">Hear it first</button><button id="editSong" hidden>Edit this song</button></div>
@@ -195,6 +221,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
     <div class="field"><label for="death">When health runs out</label><select id="death"></select></div>
     <label class="check"><input type="checkbox" id="anyOctave"><span>Accept any octave<small>A right note counts even if it's higher or lower than written. For cello, ocarina and solo singing; groups always need the written octave.</small></span></label>
     <h2>Music on screen</h2>
+    <label class="check"><input type="checkbox" id="page"><span>Show a page of sheet music<small>The music stays still and the line moves across it. Turn this off to have the music scroll instead. Groups always scroll.</small></span></label>
     <label class="check"><input type="checkbox" id="hints"><span>Show hints<small>String and finger for cello (D1 is D string, first finger), note names for singing, finger holes for ocarina</small></span></label>
     <label class="check"><input type="checkbox" id="treble"><span>Treble clef for cello</span></label>
     <label class="check"><input type="checkbox" id="trebleVoice"><span>Treble clef for singing</span></label>
@@ -204,6 +231,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
     <label class="check"><input type="checkbox" id="guide"><span>Play the tune along with me<small>Needs headphones, or the mic will score the game's own notes</small></span></label>
     <h2>Microphone</h2>
     <div class="field" id="micField" hidden><label for="mic">Microphone</label><select id="mic"></select></div>
+    <div class="field"><label for="speaker">Extra speaker delay</label><span class="num" id="speakerOut"></span><input type="range" id="speaker" min="0" max="400" step="5"><small>If the piano sounds behind the line, raise this until they match. Bluetooth may need it.</small></div>
     <div class="field"><label for="offset">Mic delay</label><span class="num" id="offsetOut"></span><input type="range" id="offset" min="0" max="400" step="5"><small>If good notes are marked late, raise this. The results page can set it for you.</small></div>
     <div class="field"><label for="a4">A tuned to (Hz)</label><input type="number" id="a4" min="415" max="450"></div>
     <h2>High scores</h2>
@@ -226,9 +254,11 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 <main id="play" hidden>
   <div class="hud">
     <h2 id="title"></h2>
-    <div class="stat"><b class="num" id="points">0</b><span>points</span></div>
+    <div class="stat" id="pointsStat"><b class="num" id="points">0</b><span>points</span></div>
     <div class="stat" id="streakStat"><b class="num" id="streak">0</b><span id="mult">combo</span></div>
     <div class="stat"><b class="num" id="acc">–</b><span>accuracy</span></div>
+    <div class="stat" id="lastStat"><b class="num" id="lastPass">–</b><span>last time</span></div>
+    <div class="stat" id="bestStat"><b class="num" id="bestPass">–</b><span>best</span></div>
   </div>
   <div id="healthRow"><span id="healthLabel">Health</span><div id="health" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100"><i id="healthFill"></i></div></div>
   <div id="stage"><div id="lanes"></div><div id="cover" aria-live="polite"></div></div>
@@ -245,8 +275,8 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
   <div class="scores" id="scores"></div>
   <ul id="tally"></ul>
   <p id="unsaved" hidden>This browser is blocking storage, so your scores will be lost when you close the page.</p>
-  <div class="row"><button class="main" id="again">Play again</button><button id="changeSpeed">Change speed</button><button id="back">All songs</button><button id="fixDelay" hidden></button></div>
-  <details><summary>Practice notes</summary><div class="scores" id="moreScores"></div><div id="reports"></div></details>
+  <div class="row"><button class="main" id="again">Play again</button><button id="slower"></button><button id="faster"></button><button id="back">All songs<kbd data-string="A"></kbd></button><button id="fixDelay" hidden></button></div>
+  <details id="notesBox"><summary>Practice notes</summary><div class="scores" id="moreScores"></div><div id="phraseBox"><h3>Phrases</h3><p id="phraseHelp"></p><div id="phrases"></div></div><div id="reports"></div></details>
 </main>
 <script type="module" src="main.js"></script>
 </body>

@@ -2,9 +2,9 @@
 // seconds and midi is a fractional MIDI number, or null when nothing clear sounds.
 
 export const LEVELS = {
-  relaxed:  { label: 'Relaxed',  centsFull: 12, centsZero: 50, timeFull: 0.06, timeZero: 0.2 },
-  standard: { label: 'Standard', centsFull: 8,  centsZero: 36, timeFull: 0.045, timeZero: 0.15 },
-  strict:   { label: 'Strict',   centsFull: 5,  centsZero: 25, timeFull: 0.03, timeZero: 0.1 },
+  relaxed:  { label: 'Relaxed',  centsFull: 12, centsZero: 50, timeFull: 0.1, timeZero: 0.3 },
+  standard: { label: 'Standard', centsFull: 8,  centsZero: 36, timeFull: 0.075, timeZero: 0.24 },
+  strict:   { label: 'Strict',   centsFull: 5,  centsZero: 25, timeFull: 0.05, timeZero: 0.16 },
 };
 
 /** Scoring rules for a performance. Voices scoop and waver more than a cello,
@@ -20,6 +20,7 @@ export function rulesFor(level, { voice = false, group = false, anyOctave = fals
 
 const REACH = 0.75;       // semitones: further off than this is a different note
 const GAP = 0.045;        // dropouts shorter than this don't break a note
+const SLOW_FRAME = 0.2;   // looks further apart than GAP with nothing wrong between them are just a slow screen
 const ATTACK_RISE = 1.3;  // loudness jump that counts as a new bow stroke
 
 /** Octaves (in semitones) between a heard pitch and the written one. */
@@ -69,11 +70,12 @@ export function findVibrato(points) {
 
 function findRuns(frames, matches, minLength) {
   const runs = [];
-  let run = null;
+  let run = null, broken = false;
   for (const f of frames) {
-    if (!matches(f)) continue;
-    if (run && f.t - run.end <= GAP) run.end = f.t;
+    if (!matches(f)) { broken = true; continue; }
+    if (run && f.t - run.end <= (broken ? GAP : SLOW_FRAME)) run.end = f.t;
     else runs.push(run = { start: f.t, end: f.t });
+    broken = false;
   }
   return runs.filter(r => r.end - r.start >= minLength);
 }
@@ -109,7 +111,8 @@ export function judgeNote(note, prev, frames, level) {
   if (!runs.length) return { ...miss(), heard: mostHeard(win.filter(f => f.t >= start)) };
 
   // Repeated note: the pitch was already sounding, so look for a new bow stroke.
-  let onset = runs[0].start;
+  // A string still ringing can sound this note too soon, so prefer the run that lasts into the note.
+  let onset = (runs.find(r => r.end >= start) ?? runs[0]).start;
   const samePitch = prev && (level.anyOctave ? (prev.midi - midi) % 12 === 0 : prev.midi === midi);
   const carried = samePitch && runs[0].start - from < 0.03;
   if (carried) {
@@ -145,8 +148,8 @@ export function judgeNote(note, prev, frames, level) {
 
   const pitch = ramp(Math.abs(cents), level.centsFull, level.centsZero);
   const rhythm = 0.65 * timeScore + 0.35 * hold;
-  // Multiplied, not averaged: good timing can't rescue a note that is out of tune, or the reverse.
-  const score = Math.sqrt(pitch * rhythm);
+  // Multiplied, not averaged: good timing can't rescue a note that is out of tune. Pitch counts for more than rhythm.
+  const score = pitch ** 0.5 * rhythm ** 0.4;
   const keeps = score >= KEEP;
   const grade = !keeps ? 'rough' : score >= 0.95 ? 'perfect' : score >= 0.8 ? 'great' : 'ok';
   return { hit: true, keeps, grade, score, pitch, rhythm, cents, timing, hold, heard: null, vibrato: vibrato !== null && pitch >= 0.5 };
@@ -165,6 +168,37 @@ function mostHeard(frames) {
   return best;
 }
 
+/** For practising: tells when the note being waited for is played. It isn't judged, only recognised. */
+export class Seeker {
+  constructor(level) { Object.assign(this, { reach: Math.max(0.3, level.centsZero / 100), anyOctave: level.anyOctave, loud: 0 }); this.next(false); }
+
+  /** Start on the next note. A repeated pitch is already sounding, so it needs a new bow stroke or breath. */
+  next(repeated) { Object.assign(this, { fresh: !repeated, peak: 0, low: Infinity, from: null, last: -1, quiet: null, cents: [] }); }
+
+  /** Feed what is heard at real time t, and how long the music has been stopped for `note`.
+   *  Returns { cents } once `note` has been held for a moment, else null. */
+  push({ t, midi, rms }, note, waited = 0) {
+    this.loud = Math.max(rms, this.loud * 0.995);
+    const off = midi === null ? null : midi - note.midi - (this.anyOctave ? octaveShift(midi, note.midi) : 0);
+    // Something much softer than the playing so far is a string left ringing.
+    const on = off !== null && Math.abs(off) <= this.reach && rms >= this.loud * 0.2;
+    if (!this.fresh) {
+      this.quiet = on ? null : this.quiet ?? t;
+      this.peak = Math.max(this.peak, rms);
+      if (rms < this.peak * 0.8) this.low = Math.min(this.low, rms);
+      if ((this.quiet !== null && t - this.quiet >= GAP) || rms > this.low * 1.25) this.fresh = true;
+      if (on && waited > 0.6) this.fresh = true;   // a smooth bow change can be inaudible: don't get stuck on it
+      if (!this.fresh) return null;
+    }
+    if (!on) {
+      if (t - this.last > GAP) { this.from = null; this.cents = []; }
+      return null;
+    }
+    this.last = t; this.from ??= t; this.cents.push(off * 100);
+    return t - this.from >= 0.08 ? { cents: median(this.cents) } : null;
+  }
+}
+
 /** Feeds frames in, hands judged notes out as each one ends. */
 export class Judge {
   constructor(notes, level) {
@@ -179,6 +213,13 @@ export class Judge {
 
   get multiplier() { return Math.min(4, 1 + Math.floor(this.streak / 8)); }
   get done() { return this.results.length === this.notes.length; }
+
+  /** What the player should be on at time t, for detectPitch: this note, and the next once it is close. */
+  expecting(t, toFreq) {
+    const out = [], rings = m => this.notes.some(n => n.midi === m && n.start < t && n.end > t - 2);
+    for (let i = this.results.length; i < this.notes.length && this.notes[i].start - t < 0.3; i++) if (this.notes[i].end > t) out.push(this.notes[i].midi);
+    return (this.level.anyOctave ? out.flatMap(m => [m, m - 12, m + 12]) : out).map(m => ({ freq: toFreq(m), over: rings(m - 12) }));
+  }
 
   push(frame) {
     this.frames.push(frame);

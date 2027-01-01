@@ -24,8 +24,32 @@ export function chordsOf(song) {
   });
 }
 
+/** An accompaniment written out note by note: `piano` is a list of lines, each in bars like the tune, with
+ *  `+` joining the notes of a chord. A note may ring past its bar. Moved to the song's key, but it stays put
+ *  when the tune goes up an octave. */
+function writtenPart(song) {
+  const shift = ((song.semis + 6) % 12 + 12) % 12 - 6, out = [];
+  for (const line of song.piano) line.split('|').forEach((bar, b) => {
+    let beat = song.bars[b];
+    for (const token of bar.trim().split(/\s+/)) {
+      const m = /^(R|[A-G][#b]?\d(?:\+[A-G][#b]?\d)*)(?::([\d.]+)(?:\/(\d))?)?$/.exec(token);
+      if (!m) throw new Error(`Bad piano note "${token}" in ${song.title}`);
+      const beats = m[2] ? Number(m[2]) / Number(m[3] || 1) : 1, names = m[1] === 'R' ? [] : m[1].split('+');
+      for (const name of names) {
+        const midi = 12 * (Number(name.at(-1)) + 1) + ROOTS[name[0]] + (name[1] === '#' ? 1 : name[1] === 'b' ? -1 : 0) + shift;
+        // The bass and the first beat of each bar lead; full chords are played lighter.
+        const touch = 0.5 + (midi < 55 ? 0.12 : 0) + (beat === song.bars[b] ? 0.12 : 0);
+        out.push({ beat, beats, midi, vel: touch * [1, 1, 0.92, 0.84][Math.min(3, names.length)] });
+      }
+      beat += beats;
+    }
+  });
+  return out.sort((a, b) => a.beat - b.beat);
+}
+
 /** The whole part: [{ beat, beats, midi, vel }] in time order. */
 export function pianoPart(song) {
+  if (song.piano) return writtenPart(song);
   const out = [];
   for (const c of chordsOf(song)) {
     const bass = into(c.bass, 36), fifth = into(c.tones[2], 36);
@@ -48,6 +72,8 @@ export function pianoPart(song) {
       // A short bass note, as in the score, answered by the chord.
       play(0, 0.5, [into(c.bass, 41)], 0.9);
       play(1, 0.5, hand, 0.38); play(1.5, 0.5, hand.slice(1), 0.28);
+    } else if (song.style === 'lilt') {   // 6/8: bass, then two light chords
+      for (let i = 0; i < c.beats; i += 1.5) { play(i, 1.5, [i % 3 ? fifth : bass], 0.75); play(i + 0.5, 0.5, hand, 0.35); play(i + 1, 0.5, hand, 0.3); }
     } else if (song.style === 'waltz') {
       play(0, c.beats, [bass], 0.9);
       for (let i = 1; i < c.beats; i++) play(i, ring(i), i === 1 ? hand.slice(0, 2) : hand.slice(1), i === 1 ? 0.45 : 0.38);

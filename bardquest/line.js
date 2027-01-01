@@ -33,3 +33,48 @@ export class SteadyLine {
     return ready;
   }
 }
+
+/** Uses open strings as buttons: notices one being bowed and held.
+ *  A string left ringing doesn't count, as it fades, nor does one already sounding at the start. */
+export class StringKeys {
+  /** `holds` is { midi: seconds to hold it }. */
+  constructor(holds) {
+    Object.assign(this, { holds, midis: Object.keys(holds).map(Number), wait: 0, began: null, loud: 0, at: null, last: -1, used: null, usedAt: 0, repeats: false });
+    this.start(0, 0);
+  }
+
+  start(t, rms) { Object.assign(this, { from: t, peak: rms, low: Infinity }); }
+
+  /** Feed { t, midi, rms }. Returns { midi, repeat } once a string has been held, and again, with
+   *  `repeat` true, for as long as the same bowing goes on. Otherwise null. */
+  push({ t, midi, rms }) {
+    this.began ??= t;
+    this.loud = Math.max(rms, this.loud * 0.995);
+    const hit = midi === null || rms < this.loud * 0.2 ? null : this.midis.find(m => Math.abs(midi - m) < 0.6) ?? null;
+    // `used` is a string that has had its say. It counts again after a gap or a new bow stroke.
+    if (hit !== null && t - this.began < 0.25) this.used = hit;
+    if (hit === this.used) this.usedAt = t;
+    else if (t - this.usedAt > 0.25) this.used = null;
+
+    if (hit !== this.at) {
+      if (this.at !== null && t - this.last < 0.08) return null;   // a flicker, not a change
+      this.at = hit; this.repeats = false;
+      this.start(t, rms);
+    }
+    this.last = t;
+    if (hit === null) return null;
+    this.peak = Math.max(this.peak, rms);
+    const fading = rms < this.peak * 0.7;
+    if (hit === this.used) {
+      if (fading) { this.repeats = false; this.low = Math.min(this.low, rms); }
+      if (rms > this.low * 1.6) { this.used = null; this.start(t, rms); }   // bowed again while still ringing
+      else if (this.repeats && t - this.from >= this.wait) { this.from = t; this.wait = 0.35; return { midi: hit, repeat: true }; }
+      return null;
+    }
+    if (rms < this.peak * 0.8) this.start(t, rms);
+    // Something much softer than the bowing so far is another string ringing on.
+    if (t - this.from < this.holds[hit] || rms < this.loud * 0.35) return null;
+    Object.assign(this, { used: hit, usedAt: t, from: t, wait: 0.9, repeats: true });   // a long pause first, so one stroke is one step
+    return { midi: hit, repeat: false };
+  }
+}

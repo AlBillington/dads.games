@@ -1,7 +1,7 @@
-// The three speeds, and one high score per song at each of them.
+// The speeds, and one high score per song at each of them. Practice waits for every note and keeps no score.
 import { letterGrade } from './arena.js';
 
-export const SPEEDS = { slow: { label: 'Slow', rate: 0.6 }, full: { label: 'Full speed', rate: 1 }, fast: { label: 'Fast', rate: 1.25 } };
+export const SPEEDS = { practice: { label: 'Practice', rate: 1, waits: true }, slow: { label: 'Slow', rate: 0.6 }, full: { label: 'Full speed', rate: 1 }, fast: { label: 'Fast', rate: 1.25 } };
 export const bpmAt = (song, speed) => Math.round(song.bpm * SPEEDS[speed].rate);
 const LETTERS = ['F', 'D', 'C', 'B', 'A', 'A+', 'AA', 'AAA', 'A++'];
 
@@ -26,7 +26,7 @@ export function fromOldBests(best, tempos, songs) {
   for (const [name, accuracy] of Object.entries(best)) {
     const [, id, singers = ''] = name.match(/^(.*?)(?::-?\d+)?(?::8va)?(:x\d)?$/), song = songs.find(s => s.id === id);
     const rate = song && tempos[id] ? tempos[id] / song.bpm : 0.8;
-    const speed = Object.keys(SPEEDS).filter(s => SPEEDS[s].rate <= rate + 0.01).pop() ?? 'slow';
+    const speed = Object.keys(SPEEDS).filter(s => !SPEEDS[s].waits && SPEEDS[s].rate <= rate + 0.01).pop() ?? 'slow';
     scores = addRun(scores, id + singers, speed, { points: 0, accuracy, letter: letterGrade(accuracy / 100) }).scores;
   }
   return scores;

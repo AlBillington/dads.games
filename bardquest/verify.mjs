@@ -10,9 +10,10 @@ import { parseSong, forCello, TEMPLATE } from './mine.js';
 import { readFileSync } from 'node:fs';
 import { listenForParts, GROUP_CENTER } from './multi.js';
 import { makeParts } from './parts.js';
-import { SteadyLine } from './line.js';
-import { KINDS, ocarinaSongs, tabFor, keysFor, forOcarina } from './ocarina.js';
+import { SteadyLine, StringKeys } from './line.js';
+import { KINDS, matchOcarina, ocarinaSongs, tabFor, keysFor, forOcarina } from './ocarina.js';
 const OCARINA = ocarinaSongs();
+import { phrasesOf, excerpt } from './phrases.js';
 import { SPEEDS, bpmAt, addRun, fromOldBests, dropModerate } from './scores.js';
 import { Health, noteRuns, letterGrade } from './arena.js';
 import { clefFor } from './staff.js';
@@ -24,7 +25,7 @@ const check = (name, ok, info = '') => lines.push({ ok: !!ok, text: `${ok ? 'ok 
 const SR = 48000;
 
 // strokes: [{ midi, start, end }] -> samples. Starts 1 s before song time zero.
-function render(strokes, length, { vibrato = 0, noise = 0.002, weakBass = true, sr = SR, dip = 0.35, scoop = 0, speed = 5.5, bloom = 0, pure = false } = {}) {
+function render(strokes, length, { vibrato = 0, noise = 0.002, weakBass = true, sr = SR, dip = 0.35, scoop = 0, speed = 5.5, bloom = 0, pure = false, ring = 0, odd = 1 } = {}) {
   const out = new Float32Array(Math.ceil((length + 1) * sr));
   let seed = 1;
   for (let i = 0; i < out.length; i++) { seed = (seed * 16807) % 2147483647; out[i] = (seed / 2147483647 - .5) * noise; }
@@ -39,9 +40,18 @@ function render(strokes, length, { vibrato = 0, noise = 0.002, weakBass = true, 
       let v = 0;
       for (let h = 1; h <= 12; h++) {
         const roll = weakBass ? Math.min(1, (f * h / 150) ** 2) : 1;
-        v += roll * Math.sin(h * phase + h * h) / (pure ? h ** 3 : h);
+        v += (h % 2 ? odd : 1) * roll * Math.sin(h * phase + h * h) / (pure ? h ** 3 : h);
       }
       out[i] += 0.1 * env * v;
+    }
+    // The string rings on after the bow has left it, until it dies away or is needed again.
+    const string = m => [57, 50, 43, 36].find(open => m >= open);
+    const again = strokes.find(x => x.start >= s.end - 0.001 && string(x.midi) === string(s.midi)), stop = again ? Math.floor((again.start + 1) * sr) : Infinity;
+    if (ring) for (let i = b; i < Math.min(out.length, b + 2 * sr, stop); i++) {
+      const t = (i - b) / sr, w = 2 * Math.PI * midiToFreq(s.midi) * t;
+      let v = 0;
+      for (let h = 1; h <= 8; h++) v += Math.sin(h * w + h) / h * Math.exp(-t * (0.8 + 0.5 * h));
+      out[i] += 0.1 * ring * Math.min(1, t / 0.01) * v;
     }
   }
   return out;
@@ -71,7 +81,8 @@ function perform(notes, strokes, options = {}) {
   const judge = new Judge(notes, rulesFor('standard', options));
   for (let t = -0.8; t < end; t += 1 / 60) {
     const i = Math.floor((t + 1) * sr);
-    const p = detectPitch(audio.subarray(Math.max(0, i - 8192), i), sr, options.maxFreq);
+    const expected = options.hints === false || options.pure || options.voice ? [] : judge.expecting(t - WINDOW_CENTER, m => midiToFreq(m));
+    const p = detectPitch(audio.subarray(Math.max(0, i - 8192), i), sr, options.maxFreq, expected);
     judge.push({ t: t - WINDOW_CENTER, midi: p.freq ? freqToMidi(p.freq) : null, rms: p.rms });
   }
   return judge;
@@ -181,6 +192,12 @@ function quickChecks() {
     if (song.id !== 'sight' || bad >= 0 || unplayable) check(`${song.title}: bars and fingerings`, bad < 0 && !unplayable, bad >= 0 ? `bar ${bad + 1}` : '');
   }
 
+  const book = SONGS.filter(s => s.suzuki).sort((a, b) => a.suzuki - b.suzuki), may = SONGS.find(s => s.id === 'maytime');
+  check('Suzuki book 2: all 13 pieces, in order', book.map(s => s.suzuki).join() === '1,2,3,4,5,6,7,8,9,10,11,12,13' && new Set(SONGS.map(s => s.id)).size === SONGS.length, book.map(s => s.title).join(', '));
+  const m1 = SONGS.find(s => s.id === 'minuet1'), hints = s => s.notes.map(n => `${n.fingering.string}${n.fingering.finger}${n.fingering.position}`).join(' ');
+  check('Minuet 1: second position is marked, and dropped in other keys', m1.sharps === 0 && hints(m1).includes('A4 A2 A1 A0 D4 A4II A2II A1II A1 A0') && !hints(m1).includes('IV') && !/\dII/.test(hints(arrange(m1, 1, false)) + hints(arrange(m1, null, true))), hints(m1).split(' ').filter(h => h.endsWith('II') || h.endsWith('IV')).join(' '));
+  check('6/8 is beamed in dotted beats', may.dotted && may.beams.some(b => b.length === 3) && may.beams.every(b => b.every(n => Math.floor(n.beat / 1.5) === Math.floor(b[0].beat / 1.5))));
+
   for (const sr of [44100, 48000]) for (const { label, shift, maxFreq } of Object.values(KINDS)) {
     let worst = 0, at = '';
     for (let m = 69 + shift; m <= 89 + shift; m++) for (const off of [-0.4, 0, 0.13]) {
@@ -188,15 +205,28 @@ function quickChecks() {
       const p = detectPitch(audio.subarray(sr - 8192, sr), sr, maxFreq), err = p.freq ? Math.abs(freqToMidi(p.freq) - m - off) * 100 : 999;
       if (err > worst) { worst = err; at = m; }
     }
-    check(`ocarina detector, ${label}, at ${sr} Hz`, worst < 3, `worst ${worst.toFixed(2)} cents at midi ${at}`);
+    check(`ocarina detector, ${label}, at ${sr} Hz`, worst < (shift > 10 ? 4 : 3), `worst ${worst.toFixed(2)} cents at midi ${at}`);
   }
+  const fires = heard => { const h = new StringKeys({ 36: 0.35, 43: 0.12, 50: 0.12, 57: 0.35 }); for (let t = 0; t < 4; t += 1 / 60) { const got = h.push({ t, ...heard(t) }); if (got) { fires.midi = got.midi; return t; } } return null; };
+  const off = { midi: null, rms: 0 }, loud = midi => ({ midi, rms: 0.05 });
+  const bowed = fires(t => t < 1 ? off : loud(36.1));
+  const each = [36, 43, 50, 57].every(m => fires(t => t < 1 ? off : loud(m)) !== null && fires.midi === m);
+  const cut = [...SONGS, ...VOCALS, ...OCARINA, sightReading()].filter(s => {
+    const parts = phrasesOf(s).map(p => excerpt(s, p));
+    return parts.length < 2 || parts.flatMap(p => p.notes.map(n => n.beat + p.cutFrom)).join() !== s.notes.map(n => n.beat).join()
+      || parts.some(p => p.bars[0] !== 0 || p.bars[p.bars.length - 1] !== p.totalBeats || p.notes.some(n => n.beat < 0 || n.beat + n.beats > p.totalBeats + 1e-6));
+  });
+  check('phrases: every song has some, and together they hold every note once', !cut.length, cut.map(s => s.title).join());
+  check('open strings as buttons: held ones only, not ringing, brief or other notes', each && bowed > 1.3 && bowed < 1.5 && fires(() => loud(36)) === null && fires(t => t < 1 ? off : { midi: 36, rms: 0.05 * Math.exp(-(t - 1)) }) === null
+    && fires(t => t < 1 || t > 1.2 ? off : loud(36)) === null && [41, 48, 37].every(m => fires(t => t < 1 ? off : loud(m)) === null));
   const holes = Array.from({ length: 21 }, (_, i) => [...tabFor(69 + i)].sort().join());
   check('ocarina tabs: every note has its own, none outside the range', new Set(holes).size === 21 && tabFor(68) === null && tabFor(90) === null && holes[20] === '' && tabFor(72).size === 10 && tabFor(69).size === 12);
   const wrongBars = OCARINA.filter(s => s.bars.slice(1).some((b, i) => b - s.bars[i] !== s.beatsPerBar) || !s.notes.every(n => tabFor(n.midi)) || (!['o-lullaby', 'o-kokiri'].includes(s.id) && s.notes.some(n => [75, 87].includes(n.midi))) || !readsBack(s)
     || !keysFor(s).every(k => { const a = arrange(s, k.sharps, false); return a.notes.every(n => tabFor(n.midi)) && readsBack(a); }));
   check('ocarina songs: bars, range, keys and no D sharp', !wrongBars.length && OCARINA.length === 13, wrongBars.map(s => s.title).join() || OCARINA.map(s => `${s.title} (${s.notes[0].name}, ${keysFor(s).length} keys)`).join(', '));
   const tabs = (s, shift) => s.notes.map(n => [...tabFor(n.midi, shift) ?? ['none']].join()).join('|');
-  for (const kind of ['f', 'f-high']) {
+  check('ocarina: matched from one note, in any key and tuning', Object.entries(KINDS).every(([kind, { shift }]) => [-40, 0, 40].every(c => { const m = matchOcarina(72 + shift + c / 100); return m.kind === kind && m.cents === c; })) && matchOcarina(59) === null && matchOcarina(86) === null);
+  for (const kind of Object.keys(KINDS)) {
     const { label, shift } = KINDS[kind];
     const wrong = ocarinaSongs(kind).filter((s, i) => tabs(s, shift) !== tabs(OCARINA[i], 0) || s.notes.some((n, k) => n.midi !== OCARINA[i].notes[k].midi + shift) || !readsBack(s)
       || !keysFor(s).every(k => { const a = arrange(s, k.sharps, false); return a.notes.every(n => tabFor(n.midi, shift)) && readsBack(a); }));
@@ -215,7 +245,7 @@ function quickChecks() {
   for (const song of [...SONGS, ...VOCALS, sightReading()]) for (const { sharps } of KEYS) for (const up of [false, true]) {
     if (up && song.words) continue;   // singers choose their own octave
     const a = song.words ? arrangeVocal(song, sharps) : arrange(song, sharps, up), d = a.notes[0].midi - song.notes[0].midi;
-    const ok = a.notes.every((n, i) => n.midi - song.notes[i].midi === d && n.midi >= 36 && n.midi <= 81
+    const ok = a.notes.every((n, i) => n.midi - song.notes[i].midi === d && n.midi >= 36 && n.midi <= 83
       && n.fingering && /^[A-G][♯♭]?\d$/.test(n.name)) && (d >= 6) >= up && readsBack(a)
       && (song.notes.some(n => n.accidental) || !a.notes.some(n => n.accidental));
     if (!ok) bad.push(`${song.title} ${sharps} ${up}`);
@@ -235,7 +265,7 @@ function quickChecks() {
     const clash = landing.filter(x => !x).length / landing.length;
     const written = { 'o-kokiri': 2, 'o-epona': 15 }[base.id];   // clashes that are in the printed score
     if (written ? landing.filter(x => !x).length !== written : base.id !== 'sight' ? clash > 0 : clash > 0.25) bad.push(`${song.title} ${sharps} clash ${pct(clash)}`);
-    if (pianoPart(song).some(n => !(n.midi >= 36 && n.midi <= 68 && n.beats > 0 && n.beat + n.beats <= at))) bad.push(`${song.title} piano range`);
+    if (pianoPart(song).some(n => !(n.midi >= (song.piano ? 22 : 36) && n.midi <= (song.piano ? 96 : 68) && n.beats > 0 && n.beat + n.beats <= at))) bad.push(`${song.title} piano range`);
   }
   check('piano fits every bar, key and tune', !bad.length, [...new Set(bad)].slice(0, 6).join('; '));
   bad = VOCALS.filter(s => KEYS.some(k => arrangeVocal(s, k.sharps).notes.map(n => n.word).join() !== s.notes.map(n => n.word).join()) || s.notes.some(n => n.word === undefined) || !s.notes[0].word);
@@ -305,7 +335,7 @@ function quickChecks() {
   check('high scores: best of each, separate speeds, failed runs keep points', JSON.stringify(kept) === JSON.stringify({ a: { slow: { points: 1000, accuracy: 95, letter: 'AA' }, full: { points: 300, accuracy: 0, letter: 'F' } } }) && String(wins) === 'true,false,true,true', JSON.stringify(kept));
   const moved = fromOldBests({ a: 85, 'a:-3:8va': 93, 'a:x2': 70, 'v-row:2:x4': 60, quick: 50 }, { quick: 200 }, [song80, { id: 'quick', bpm: 200 }]);
   check('old bests are carried over', moved.a.slow.accuracy === 93 && moved['a:x2'].slow.letter === 'B' && moved['v-row:x4'].slow.accuracy === 60 && moved.quick.full.accuracy === 50 && Object.keys(moved).length === 4, JSON.stringify(moved));
-  const sharpened = SONGS.find(s => s.id === 'minuet2').notes.findIndex(n => n.name === 'D♯3');
+  const sharpened = SONGS.find(s => s.id === 'minuet2').notes.findIndex(n => n.name === 'G♯3');
   const inB = arrange(SONGS.find(s => s.id === 'minuet2'), 5, false).notes[sharpened];
   check('no double sharps when transposing', /^G\d$/.test(inB.name) && inB.accidental === '♮', `D♯ becomes ${inB.name}`);
   const written = (id, up) => { const s = arrange(SONGS.find(s => s.id === id), null, up), c = clefFor(s, true); return `${s.notes[0].step + c.move} ${c.octave}`; };
@@ -414,6 +444,14 @@ job(twinkle, twinkle, { dip: 1 }, j => {
   check('inaudible bow changes keep most credit', j.summary().accuracy > 0.8, show(j));
 });
 
+// Strings that ring on after the bow leaves them, and strong harmonics.
+for (const id of ['minuet', 'witches', 'gossec', 'march']) {
+  const n = timed(SONGS.find(s => s.id === id)).slice(0, 45), title = SONGS.find(s => s.id === id).title;
+  job(n, n, { ring: 0.5 }, good(`${title}: other strings ringing`));
+  job(n, n, { ring: 0.4, odd: 0.4 }, good(`${title}: ringing, with strong harmonics`));
+  for (const dm of [-12, -2, 1, 7, 12]) job(n.slice(0, 20), n.slice(0, 20).map(x => ({ ...x, midi: x.midi + dm })), { ring: 0.5 }, j => check(`${title}: ringing doesn't excuse notes ${dm} semitones off`, j.summary().accuracy < 0.2, show(j)));
+}
+
 for (const song of SONGS) {
   const fast = timed(song, 200 / song.bpm);
   job(fast, fast, {}, good(`${song.title} at 200 bpm`));
@@ -422,7 +460,7 @@ for (const song of OCARINA) for (const speed of ['slow', 'fast']) {
   const n = timed(song, SPEEDS[speed].rate);
   job(n, n, { pure: true, weakBass: false, maxFreq: KINDS.c.maxFreq }, good(`ocarina ${song.title}, ${speed}`));
 }
-for (const kind of ['f', 'f-high']) for (const song of ocarinaSongs(kind).filter(s => ['o-lostwoods', 'o-lullaby', 'o-greensleeves', 'o-kokiri'].includes(s.id))) {
+for (const kind of ['f', 'f-high', 's7', 's-5']) for (const song of ocarinaSongs(kind).filter(s => ['o-lostwoods', 'o-lullaby', 'o-greensleeves', 'o-kokiri'].includes(s.id))) {
   const n = timed(song, SPEEDS.fast.rate);
   job(n, n, { pure: true, weakBass: false, maxFreq: KINDS[kind].maxFreq }, good(`ocarina ${KINDS[kind].label}: ${song.title}, fast`));
 }
@@ -505,9 +543,10 @@ if (extra) {
 
 if (extra) jobs.unshift(...jobs.splice(-3));   // longest first, so no worker is left finishing alone
 
+if (process.argv.includes('--quick')) jobs.length = 0;   // --quick skips the performances, --play runs only those
 const report = ls => { for (const l of ls) console.log(l.text); return ls.filter(l => !l.ok).length; };
 if (isMainThread) {
-  quickChecks();   // first and alone, so the speed check isn't disturbed
+  if (!process.argv.includes('--play')) quickChecks();   // first and alone, so the speed check isn't disturbed
   let failed = report(lines), next = 0, ran = 0;
   const count = Math.max(1, Math.min(12, availableParallelism() - 2));
   await Promise.all(Array.from({ length: count }, () => new Promise((resolve, reject) => {

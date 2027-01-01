@@ -1,4 +1,5 @@
-// Draws the scrolling staff. Time is in beats; the playhead is "now".
+// Draws the music, either scrolling past a still playhead or as a page the playhead crosses.
+// Time is in beats; the playhead is "now".
 // Heights on the staff (`pos`) use bass-clef steps: 18 is the bottom line, 26 the top.
 import { tabFor } from './ocarina.js';
 import { keyAlter } from './songs.js';
@@ -11,6 +12,7 @@ const HOLES = [
   ['R1', 83, 41, 5.2], ['R2', 101, 35, 4.2], ['R3', 119, 30, 5], ['R4', 138, 30, 4], ['RS', 98, 23, 3],
   ['LT', 22, 67, 5.8], ['RT', 95, 74, 4.8],
 ];
+const TONES = { good: '#3ff0a5', close: '#ffc14d', bad: '#ff5b6e' }, NO_TONE = 'rgba(214,190,205,.45)';
 const BOTTOM_LINE = 18;   // staff step of G2
 const MIDDLE_LINE = 22;   // D3: stems flip here
 const SIGNATURES = {
@@ -66,10 +68,11 @@ export function stepForPitch(midi, target, sharps) {
 export class StaffView {
   constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.sparks = []; this.rings = []; this.last = 0; }
 
-  /** Throw sparks from a spot on the staff. power: 0 to 2. */
-  burst(step, color, power, calm = false) {
+  /** Throw sparks from a spot on the staff: the playhead, or on a page the note at `beat`. power: 0 to 2. */
+  burst(step, color, power, calm = false, beat = 0) {
     if (!this.Y) return;
-    const x = this.playX, y = this.Y(step + this.clef.move);
+    const at = this.paged ? this.spot(beat) : null, x = at ? at.x : this.playX;
+    const y = this.Y(step + this.clef.move) + (at ? at.bottom - this.bottom : 0);
     this.rings.push({ x, y, color, age: 0, power });
     if (calm) return;
     for (let i = 0; i < 8 + 16 * power && this.sparks.length < 260; i++) {
@@ -78,8 +81,8 @@ export class StaffView {
     }
   }
 
-  effects(seconds) {
-    const { ctx, g } = this, dt = Math.min(0.05, Math.max(0, seconds - this.last));
+  effects() {
+    const { ctx, g } = this, seconds = performance.now() / 1000, dt = Math.min(0.05, Math.max(0, seconds - this.last));
     this.last = seconds;
     for (const r of this.rings) {
       r.age += dt / 0.4;
@@ -269,7 +272,7 @@ export class StaffView {
     for (let i = 1; i < trace.length; i++) {
       const a = trace[i - 1], b = trace[i];
       if ((b.beat - a.beat) * song.secPerBeat > 0.08 || Math.abs(a.step - b.step) > 1.5 || X(b.beat) < 0) continue;
-      ctx.strokeStyle = { good: '#3ff0a5', close: '#ffc14d', bad: '#ff5b6e' }[b.tone] ?? 'rgba(214,190,205,.45)';
+      ctx.strokeStyle = TONES[b.tone] ?? NO_TONE;
       ctx.shadowColor = ctx.strokeStyle;
       ctx.beginPath(); ctx.moveTo(X(a.beat), Y(a.step + this.clef.move)); ctx.lineTo(X(b.beat), Y(b.step + this.clef.move)); ctx.stroke();
     }
@@ -279,18 +282,166 @@ export class StaffView {
     }
 
     ctx.shadowBlur = 0;
-    this.effects(now * song.secPerBeat);
-    ctx.textAlign = 'center';
-    for (const p of popups) {
-      ctx.globalAlpha = Math.max(0, 1 - p.age);
-      ctx.fillStyle = COLORS[p.grade];
-      const pop = calm ? 1 : 1 + 0.45 * Math.max(0, 1 - p.age / 0.14), y = this.bottom - g * (this.popupAt + 0.9 + p.age * 0.6);
-      ctx.font = `800 ${g * 1.75 * pop}px Figtree, system-ui, sans-serif`;
-      ctx.fillText(p.text, playX, y);
-      if (p.sub) { ctx.font = `800 ${g * 1.25}px Figtree, system-ui, sans-serif`; ctx.fillText(p.sub, playX, y + g * 1.45); }
-    }
+    this.effects();
+    for (const p of popups) this.popup(p, playX, this.bottom - g * (this.popupAt + 0.9 + p.age * 0.6), calm);
     ctx.globalAlpha = 1;
     this.header(song, headEnd);
+  }
+
+  /** How the song breaks into lines of music for the page view. Worked out once per song and size. */
+  pageLayout(song, hints, treble) {
+    const key = [this.w, this.h, hints, treble].join();
+    if (this.page?.song === song && this.page.key === key) return this.page;
+    const { w, h } = this, shortest = Math.min(...song.notes.map(n => n.beats)), bar = song.beatsPerBar, total = song.bars.length - 1;
+    const spread = song.words || hints === 'tabs' ? this.measure(song, hints, treble).spread : shortest < 0.3 ? 9 : shortest < 0.4 ? 7.5 : shortest < 1 ? 5.6 : 4;
+    const top = Math.max(...song.notes.map(n => n.pos)), low = Math.min(...song.notes.map(n => n.pos));
+    const hintAt = Math.max(5.2, (BOTTOM_LINE - low) / 2 + 1.9), popupAt = Math.max(6.4, (top - BOTTOM_LINE) / 2 + 1.8);
+    const up = popupAt, tall = up + hintAt + (hints === 'tabs' ? 5.4 : song.words && hints ? 2.8 : 1.2);
+    // Three lines if they stay readable, otherwise two.
+    const g = Math.max(5, Math.min(16, h / ((h / (3 * tall) >= 10 ? 3 : 2) * tall), w / 34));
+    const rows = Math.max(1, Math.floor(h / (g * tall) + 1e-6));
+    const barGap = g * Math.min(1.9, 0.6 * shortest * spread), left = g * (8.6 + Math.abs(song.sharps) * 1.05), wide = w - 1.2 * g + barGap - left;
+    let per = Math.max(1, Math.floor(wide / (g * spread * bar)));
+    if (per > 4) per -= per % 2;   // even groups follow the phrases
+    per = Math.min(per, total);
+    this.first = this.top = 0;
+    return this.page = {
+      song, key, g, up, tall, rows, hintAt, popupAt, barGap, left, span: per * bar, systems: Math.ceil(total / per),
+      ppb: Math.min(wide / (per * bar), g * spread * 2.2), rowHeight: h / rows,
+    };
+  }
+
+  /** Where a beat falls on the page: its line of music, x, and the height of that line's bottom rule. */
+  spot(beat) {
+    const p = this.page, line = Math.max(0, Math.min(p.systems - 1, Math.floor(beat / p.span + 1e-6)));
+    return { line, x: p.left + (Math.max(0, beat) - line * p.span) * p.ppb, bottom: (line - this.top + 0.5) * p.rowHeight + (p.up - p.tall / 2) * p.g };
+  }
+
+  /** Sheet music that stays still while the playhead crosses it. Takes the same things as draw(). */
+  drawPage({ song, now, results = [], trace = [], hints = 'fingers', liveIndex = -1, popups = [], treble = false, combo = 0, danger = false, runs = null, calm = false }) {
+    this.resize();
+    this.place(song, treble);
+    const p = this.pageLayout(song, hints, treble), { ctx, w, h } = this, { g, ppb, span, left, barGap, rows, systems, rowHeight } = p;
+    Object.assign(this, { g, ppb, hintAt: p.hintAt, popupAt: p.popupAt, tabTop: null, paged: true });
+    const Y = this.Y = step => this.bottom - (step - BOTTOM_LINE) * g / 2;
+
+    // On reaching the lowest line shown, slide it up to the top so there is always music ahead.
+    const clock = performance.now() / 1000, dt = Math.min(0.05, clock - (this.pageClock ?? clock)), line = this.spot(now).line;
+    this.pageClock = clock;
+    if (line < this.first || line >= this.first + Math.max(1, rows - 1)) this.first = Math.max(0, Math.min(line, systems - rows));
+    this.top = calm || Math.abs(this.first - this.top) < 0.002 ? this.first : this.top + (this.first - this.top) * (1 - Math.exp(-dt * 11));
+
+    const here = this.spot(now), playX = this.playX = here.x;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, w, h);
+    const heat = Math.min(1, combo / 40), beatGlow = calm ? 0.4 : (1 - ((now % 1) + 1) % 1) ** 2, middle = here.bottom - 2 * g;
+    const light = ctx.createRadialGradient(playX, middle, 0, playX, middle, w * 0.5);
+    light.addColorStop(0, `rgba(${danger ? '255,45,70' : combo >= 25 ? '150,95,255' : '70,130,255'},${(0.1 + 0.2 * heat + 0.1 * beatGlow * (0.4 + heat)).toFixed(3)})`);
+    light.addColorStop(1, CLEAR);
+    ctx.fillStyle = light; ctx.fillRect(0, 0, w, h);
+
+    const colorOf = i => results[i] ? COLORS[results[i].grade] : i === liveIndex ? COLORS.perfect : INK;
+    const current = song.notes.find(n => n.beat + n.beats > now), tip = trace[trace.length - 1];
+    for (let k = Math.max(0, Math.floor(this.top)); k < systems && k < this.top + rows; k++) {
+      const start = k * span, end = Math.min(start + span, song.totalBeats), within = b => b >= start - 1e-6 && b < end - 1e-6;
+      const X = beat => left + (beat - start) * ppb, endX = X(end) - barGap, final = k === systems - 1;
+      this.bottom = this.spot(start).bottom;
+      ctx.fillStyle = LINE;
+      for (let i = 0; i < 5; i++) ctx.fillRect(0, Math.round(Y(18 + i * 2)), endX, 1.25);
+      ctx.fillStyle = INK;
+      for (const b of song.bars) if (b > start + 1e-6 && b <= end + 1e-6) ctx.fillRect(X(b) - barGap, Y(26), 1.5, 4 * g);
+      if (final) ctx.fillRect(endX + 0.4 * g, Y(26), 0.4 * g, 4 * g);
+      this.signature(song, k === 0);
+
+      if (k === line) {
+        const y = this.bottom - (p.up - 0.4) * g, tall = Math.min(rowHeight, p.tall * g) - 0.4 * g;
+        ctx.fillStyle = `rgba(255,171,74,${(0.12 + 0.16 * beatGlow).toFixed(3)})`; ctx.fillRect(playX - g * 0.75, y, g * 1.5, tall);
+        ctx.fillStyle = ACCENT; ctx.fillRect(playX - 1, y, 2, tall);
+      }
+
+      if (runs) for (const [last, run] of runs) {
+        const a = song.notes[run.from].beat, b = song.notes[last].beat + song.notes[last].beats;
+        if (b <= start + 1e-6 || a >= end - 1e-6) continue;
+        const missed = results.slice(run.from, last + 1).some(r => r.keeps === false), x0 = X(Math.max(a, start)) - g;
+        ctx.fillStyle = missed ? 'rgba(160,130,145,.10)' : 'rgba(255,123,213,.16)';
+        ctx.fillRect(x0, Y(27.4), X(Math.min(b, end)) - g * 1.2 - x0, 5.4 * g);
+        if (!within(a)) continue;   // named where it starts
+        ctx.textAlign = 'left'; ctx.fillStyle = missed ? '#a08291' : COLORS.run;
+        ctx.font = `800 ${g * 1.05}px Figtree, system-ui, sans-serif`;
+        ctx.fillText(`RUN ×${run.length}`, x0 + g * 0.4, Y(27.4) - g * 0.4);
+      }
+
+      for (const r of song.rests) if (within(r.beat)) this.rest(X(r.beat), r.beats);
+      song.notes.forEach((n, i) => {
+        const heads = n.heads ?? [n], color = colorOf(i);
+        heads.forEach((head, j) => {
+          const before = heads[j - 1], after = heads[j + 1];
+          if (!within(head.beat)) return;
+          ctx.globalAlpha = 0.16; ctx.fillStyle = color;
+          ctx.fillRect(X(head.beat), Y(head.pos) - g * 0.36, Math.max(0, head.beats * ppb - g * 0.7), g * 0.72);
+          ctx.globalAlpha = 1;
+          this.note(head, X(head.beat), color, j ? false : hints);
+          // A tie over the end of a line is drawn in two halves.
+          if (before) this.tie(within(before.beat) ? X(before.beat) : X(head.beat) - 2.4 * g, X(head.beat), head.pos);
+          if (after && !within(after.beat)) this.tie(X(head.beat), endX + 0.4 * g, head.pos);
+        });
+      });
+      if (hints === 'tabs') {
+        const notes = song.notes, wide = ppb / g, gap = i => notes[i + 1] ? (notes[i + 1].beat - notes[i].beat) * wide : 99, fits = i => Math.min(5.8, gap(i) - 0.4);
+        const y = this.bottom + g * (this.hintAt - 0.6);
+        notes.forEach((n, i) => {
+          if (!within(n.beat)) return;
+          const size = g * Math.min(fits(i), i ? 2 * gap(i - 1) - 0.5 - fits(i - 1) : 99);
+          ctx.globalAlpha = n.beat + n.beats <= now ? 0.5 : 1;
+          this.ocarina(n.midi, X(n.beat) - size / 2, y, size, n === current ? ACCENT : '#e6cfd6');
+          ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = `700 ${Math.max(11, g)}px Figtree, system-ui, sans-serif`;
+          ctx.fillText(n.name.slice(0, -1), X(n.beat), y + 4.6 * g);
+        });
+        ctx.globalAlpha = 1;
+      }
+      for (const b of song.beams) if (within(b[0].beat)) this.beam(b, X, n => colorOf(song.notes.indexOf(n.of ?? n)));
+
+      // Glows are slow to draw and a page shows a lot of line, so draw each stretch of one colour
+      // in one go, and only light up the line of music being played.
+      ctx.shadowBlur = calm || k !== line ? 0 : 6 + 18 * heat;
+      ctx.lineWidth = Math.max(2.5, g * (0.24 + 0.16 * heat)); ctx.lineCap = ctx.lineJoin = 'round';
+      let drawing = false, tone;
+      const flush = () => { if (drawing) ctx.stroke(); drawing = false; };
+      for (let i = 1; i < trace.length; i++) {
+        const a = trace[i - 1], b = trace[i];
+        if (!within(a.beat) || !within(b.beat) || (b.beat - a.beat) * song.secPerBeat > 0.2 || Math.abs(a.step - b.step) > 1.5) { flush(); continue; }
+        if (!drawing || b.tone !== tone) {
+          flush();
+          drawing = true; tone = b.tone;
+          ctx.strokeStyle = ctx.shadowColor = TONES[tone] ?? NO_TONE;
+          ctx.beginPath(); ctx.moveTo(X(a.beat), Y(a.step + this.clef.move));
+        }
+        ctx.lineTo(X(b.beat), Y(b.step + this.clef.move));
+      }
+      flush();
+      ctx.shadowBlur = 0;
+      if (tip && within(tip.beat) && (now - tip.beat) * song.secPerBeat < 0.3) {
+        ctx.fillStyle = ACCENT; ctx.beginPath(); ctx.arc(X(tip.beat), Y(tip.step + this.clef.move), g * 0.32, 0, 7); ctx.fill();
+      }
+    }
+
+    this.bottom = here.bottom;
+    this.effects();
+    for (const popup of popups) {   // over the note it is about
+      const { x, bottom } = this.spot(popup.beat ?? now);
+      this.popup(popup, Math.max(5 * g, Math.min(w - 5 * g, x)), Math.max(1.8 * g, bottom - g * (this.popupAt + 0.4 + popup.age * 0.6)), calm);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  popup(p, x, y, calm) {
+    const { ctx, g } = this, pop = calm ? 1 : 1 + 0.45 * Math.max(0, 1 - p.age / 0.14);
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = Math.max(0, 1 - p.age);
+    ctx.fillStyle = COLORS[p.grade];
+    ctx.font = `800 ${g * 1.75 * pop}px Figtree, system-ui, sans-serif`;
+    ctx.fillText(p.text, x, y);
+    if (p.sub) { ctx.font = `800 ${g * 1.25}px Figtree, system-ui, sans-serif`; ctx.fillText(p.sub, x, y + g * 1.45); }
   }
 
   header(song, headEnd) {
@@ -301,6 +452,12 @@ export class StaffView {
     ctx.fillStyle = LINE;
     for (let i = 0; i < 5; i++) ctx.fillRect(0, Math.round(Y(18 + i * 2)), headEnd, 1.25);
 
+    this.signature(song);
+  }
+
+  /** Clef, key signature and, unless `time` is false, time signature. */
+  signature(song, time = true) {
+    const { ctx, g, Y } = this;
     if (this.clef.name === 'treble') this.trebleClef(); else this.bassClef();
 
     const flats = song.sharps < 0, places = SIGNATURES[this.clef.name];
@@ -310,10 +467,13 @@ export class StaffView {
     for (let i = 0; i < Math.abs(song.sharps); i++) {
       ctx.fillText(flats ? '♭' : '♯', g * (5.1 + i * 1.05), Y((flats ? places.flats : places.sharps)[i]));
     }
+    ctx.textBaseline = 'alphabetic';
+    if (!time) return;
+    ctx.textBaseline = 'middle';
     const tx = g * (5.6 + Math.abs(song.sharps) * 1.05);
     ctx.font = `800 ${g * 2.5}px "Bodoni Moda", Georgia, serif`;
-    ctx.fillText(song.beatsPerBar, tx, Y(24) + g * 0.1);
-    ctx.fillText('4', tx, Y(20) + g * 0.1);
+    ctx.fillText(song.dotted ? 6 : song.beatsPerBar, tx, Y(24) + g * 0.1);
+    ctx.fillText(song.dotted ? 8 : 4, tx, Y(20) + g * 0.1);
     ctx.textBaseline = 'alphabetic';
   }
 

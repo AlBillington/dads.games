@@ -6,6 +6,7 @@ const RAW = [
   {
     id: 'v-duet', singers: 2, style: 'broken', title: 'Twinkle, Twinkle (duet)', by: 'Jane Taylor', level: 1, bpm: 80, beatsPerBar: 4, sharps: 0,
     chords: `C | F C | F C | G7 C | C G7 | C G7 | C G7 | C G7 | C | F C | F C | G7 C`,
+    phrases: '1 5 9',
     text: `C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 |
            G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2 |
            C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2`,
@@ -19,18 +20,21 @@ const RAW = [
   {
     id: 'v-mary', style: 'pulse', title: 'Mary Had a Little Lamb', by: 'Sarah J. Hale', level: 1, bpm: 96, beatsPerBar: 4, sharps: 0,
     chords: `C | C | G7 | C | C | C | G7 | C`,
+    phrases: '1 5',
     text: `E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4`,
     words: `Ma- ry had a | lit- tle lamb, | lit- tle lamb, | lit- tle lamb. | Ma- ry had a | lit- tle lamb, its | fleece was white as | snow.`,
   },
   {
     id: 'v-london', style: 'pulse', title: 'London Bridge', by: 'Traditional', level: 1, bpm: 100, beatsPerBar: 4, sharps: 0,
     chords: `C | C | G7 | C | C | C | G7 | C`,
+    phrases: '1 5',
     text: `G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2 | G4:1.5 A4:.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4 C4:3`,
     words: `Lon- don Bridge is | fall- ing down, | fall- ing down, | fall- ing down. | Lon- don Bridge is | fall- ing down, | my fair | la- dy.`,
   },
   {
     id: 'v-twinkle', style: 'broken', title: 'Twinkle, Twinkle, Little Star', by: 'Jane Taylor', level: 1, bpm: 84, beatsPerBar: 4, sharps: 0,
     chords: `C | F C | F C | G7 C | C G7 | C G7 | C G7 | C G7 | C | F C | F C | G7 C`,
+    phrases: '1 5 9',
     text: `C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 |
            G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2 |
            C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2`,
@@ -41,6 +45,7 @@ const RAW = [
   {
     id: 'v-row', round: { bars: 2, chords: 'C' }, style: 'pulse', title: 'Row, Row, Row Your Boat', by: 'Traditional', level: 2, bpm: 80, beatsPerBar: 2, sharps: 0,
     chords: `C | C | C | C | C | C | G7 | C`,
+    phrases: '1 5',
     text: `C4 C4 | C4:2/3 D4:1/3 E4 | E4:2/3 D4:1/3 E4:2/3 F4:1/3 | G4:2 |
            C5:1/3 C5:1/3 C5:1/3 G4:1/3 G4:1/3 G4:1/3 | E4:1/3 E4:1/3 E4:1/3 C4:1/3 C4:1/3 C4:1/3 | G4:2/3 F4:1/3 E4:2/3 D4:1/3 | C4:2`,
     words: `Row, row, | row your boat | gent- ly down the | stream. |
@@ -49,6 +54,7 @@ const RAW = [
   {
     id: 'v-frere', round: { bars: 2, chords: 'G:1 D7:1 G:2' }, style: 'pulse', title: 'Frère Jacques', by: 'Traditional, French', level: 2, bpm: 88, beatsPerBar: 4, sharps: 1,
     chords: `G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2`,
+    phrases: '1 3 5 7',
     text: `G4 A4 B4 G4 | G4 A4 B4 G4 | B4 C5 D5:2 | B4 C5 D5:2 |
            D5:.5 E5:.5 D5:.5 C5:.5 B4 G4 | D5:.5 E5:.5 D5:.5 C5:.5 B4 G4 | G4 D4 G4:2 | G4 D4 G4:2`,
     words: `Frè- re Jac- ques, | Frè- re Jac- ques, | dor- mez- vous? | Dor- mez- vous? |
@@ -57,6 +63,7 @@ const RAW = [
   {
     id: 'v-jingle', style: 'pulse', title: 'Jingle Bells', by: 'James Pierpont', level: 2, bpm: 104, beatsPerBar: 4, sharps: -1,
     chords: `F | F | F | F | Bb | Bb:1 F:3 | F:1 G7:3 | C7 | F | F | F | F | Bb | Bb:1 F:3 | C7 | F`,
+    phrases: '1 5 9 13',
     text: `A4 A4 A4:2 | A4 A4 A4:2 | A4 C5 F4:1.5 G4:.5 | A4:4 |
            Bb4 Bb4 Bb4:1.5 Bb4:.5 | Bb4 A4 A4 A4:.5 A4:.5 | A4 G4 G4 A4 | G4:2 C5:2 |
            A4 A4 A4:2 | A4 A4 A4:2 | A4 C5 F4:1.5 G4:.5 | A4:4 |
@@ -70,6 +77,7 @@ const RAW = [
     id: 'v-joyful', style: 'pulse', title: 'Joyful, Joyful, We Adore Thee', by: 'Beethoven, words by Henry van Dyke', level: 2, bpm: 96, beatsPerBar: 4, sharps: -1,
     chords: `F C7 | F C7 F C7 | F:2 C7:1 F:1 | F C7 | F C7 | F C7 F C7 | F:2 C7:1 F:1 | C7 F |
              C7 F | C7 F | C7:2 F:1 C7:1 | Dm:1 G7:1 C:2 | F C7 | F C7 F C7 | F:2 C7:1 F:1 | C7 F`,
+    phrases: '1 5 9 13',
     text: `A4 A4 Bb4 C5 | C5 Bb4 A4 G4 | F4 F4 G4 A4 | A4:1.5 G4:.5 G4:2 |
            A4 A4 Bb4 C5 | C5 Bb4 A4 G4 | F4 F4 G4 A4 | G4:1.5 F4:.5 F4:2 |
            G4 G4 A4 F4 | G4 A4:.5 Bb4:.5 A4 F4 | G4 A4:.5 Bb4:.5 A4 G4 | F4 G4 C4:2 |
@@ -82,6 +90,7 @@ const RAW = [
   {
     id: 'v-amazing', style: 'waltz', title: 'Amazing Grace', by: 'John Newton', level: 2, bpm: 84, beatsPerBar: 3, sharps: 1,
     chords: `G | G | G:2 D7:1 | C | G | G | G:2 D7:1 | D7 | G | G | G:2 D7:1 | C | G | G | G:2 D7:1 | G`,
+    phrases: '1 5+2 9+2 13+2',
     text: `R:2 D4 | G4:2 B4:.5 G4:.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:.5 G4:.5 | B4:2 A4 | D5:3 |
            R:2 B4 | D5:2 B4:.5 G4:.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:.5 G4:.5 | B4:2 A4 | G4:3`,
     words: `A- | ma- zing _ | grace! How | sweet the | sound that | saved a _ | wretch like | me! |
@@ -90,6 +99,7 @@ const RAW = [
   {
     id: 'v-auld', style: 'pulse', title: 'Auld Lang Syne', by: 'Robert Burns', level: 3, bpm: 88, beatsPerBar: 4, sharps: -1,
     chords: `F | F | C7 | F | Bb | F | C7 | Dm:3 C7:1 | F`,
+    phrases: '1 3+3 5+3 7+3',
     text: `R:3 C4 | F4:1.5 F4:.5 F4 A4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 F4:.5 A4 C5 | D5:3 D5 |
            C5:1.5 A4:.5 A4 F4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 D4:.5 D4 C4 | F4:4`,
     words: `Should | auld ac- quain- tance | be for- got, and | nev- er brought to | mind? Should |
