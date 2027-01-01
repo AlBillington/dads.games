@@ -1,0 +1,74 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+#app {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+}
+
+#toolbar {
+    width: 220px;
+    flex-shrink: 0;
+    background-color: #262b33;
+    color: #eee;
+    padding: 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+#toolbar h1 {
+    font-size: 1.1em;
+    margin: 0 0 12px 0;
+}
+
+.tool-button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background-color: #333a45;
+    color: #eee;
+    border: 1px solid #444c58;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95em;
+}
+
+.tool-button:hover {
+    background-color: #3d4552;
+}
+
+.tool-button.active {
+    background-color: #4a7dff;
+    border-color: #4a7dff;
+}
+
+#canvas-root {
+    flex: 1;
+    position: relative;
+}
+
+#info-panel {
+    width: 220px;
+    flex-shrink: 0;
+    background-color: #262b33;
+    color: #eee;
+    padding: 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+#info-panel h2 {
+    font-size: 1.05em;
+    margin: 0 0 12px 0;
+}
+
+#info-panel p {
+    opacity: 0.6;
+    font-size: 0.9em;
+}

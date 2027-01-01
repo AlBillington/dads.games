@@ -1,0 +1,7 @@
+3D models in this folder are from Kenney (www.kenney.nl):
+- City Kit (Suburban) — suburban/
+- City Kit (Commercial) — commercial/
+- City Kit (Industrial) — industrial/
+- City Kit (Roads) — roads/
+
+All CC0 (public domain) — no attribution required, credited here anyway.

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Grid Simulator</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background-color: #1b1f24;
+        }
+
+        #app {
+            display: flex;
+            flex-direction: row;
+            height: 100%;
+        }
+
+        #toolbar {
+            width: 220px;
+            flex-shrink: 0;
+            background-color: #262b33;
+            color: #eee;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        #toolbar h1 {
+            font-size: 1.1em;
+            margin: 0 0 12px 0;
+        }
+
+        #toolbar .tool-button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background-color: #333a45;
+            color: #eee;
+            border: 1px solid #444c58;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        #toolbar .tool-button:hover {
+            background-color: #3d4552;
+        }
+
+        #toolbar .tool-button.active {
+            background-color: #4a7dff;
+            border-color: #4a7dff;
+        }
+
+        #canvas-root {
+            flex: 1;
+            position: relative;
+        }
+
+        #info-panel {
+            width: 220px;
+            flex-shrink: 0;
+            background-color: #262b33;
+            color: #eee;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <aside id="toolbar">
+            <h1>Power Grid</h1>
+            <!-- Dynamically populated tool buttons -->
+        </aside>
+        <div id="canvas-root"></div>
+        <aside id="info-panel">
+            <!-- Dynamically populated selection details -->
+        </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
