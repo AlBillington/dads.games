@@ -8,10 +8,12 @@ import { VOCALS, arrangeVocal } from './vocals.js';
 import { KINDS, matchOcarina, ocarinaSongs, forOcarina, keysFor } from './ocarina.js';
 import { parseSong, forCello, TEMPLATE } from './mine.js';
 import { pianoPart, playPiano, loadPiano, makeHall } from './piano.js';
+import { orchestraPart, playOrchestra, loadOrchestra, leadFor } from './orchestra.js';
 import { Health, noteRuns, letterGrade, WORDS, RUN_BONUS, DEATHS } from './arena.js';
 import { phrasesOf, excerpt, within } from './phrases.js';
-import { SPEEDS, bpmAt, addRun, fromOldBests, dropModerate } from './scores.js';
-import { StaffView, stepForPitch, COLORS } from './staff.js';
+import { SPEEDS, bpmAt, addRun, fromOldBests, dropModerate, dropFails } from './scores.js';
+import { party, stopParty } from './party.js';
+import { StaffView, stepForPitch, COLORS, setTheme } from './staff.js';
 
 const $ = id => document.getElementById(id);
 // Saved in this browser. If storage is blocked, things last until the page closes.
@@ -22,7 +24,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('cello-hero.' + k, JSON.stringify(v)); delete unsaved[k]; return true; } catch { unsaved[k] = v; return false; } },
 };
 const settings = {
-  mode: 'cello', speed: 'slow', level: 'relaxed', anyOctave: false, key: null, octaveUp: false, treble: false, trebleVoice: true, ocarina: 'c', ocarinaCents: 0, singers: {}, partOctaves: [0, 0, 0, 0], hearPart: 'all', death: 'end', page: true, hints: true, click: true, guide: false, piano: 50, speaker: 0, offset: 60, a4: 440, mic: '',
+  mode: 'cello', look: 'light', speed: 'slow', level: 'relaxed', anyOctave: false, key: null, octaveUp: false, treble: false, trebleVoice: true, ocarina: 'c', ocarinaCents: 0, singers: {}, partOctaves: [0, 0, 0, 0], hearPart: 'all', death: 'end', page: true, hints: true, click: true, guide: false, band: 'piano', piano: 50, speaker: 0, offset: 60, a4: 440, mic: '',
   ...store.get('settings', {}),
 };
 if (settings.noFail) settings.death = 'never';   // from before there was a choice
@@ -30,6 +32,15 @@ delete settings.noFail;
 if (!(settings.speed in SPEEDS)) settings.speed = 'slow';
 if (!(settings.ocarina in KINDS)) settings.ocarina = 'c';
 const save = () => store.set('settings', settings);
+
+const deviceDark = matchMedia('(prefers-color-scheme: dark)');
+function applyLook() {
+  const name = settings.look === 'dark' || (settings.look === 'auto' && deviceDark.matches) ? 'dark' : 'light';
+  document.documentElement.dataset.theme = name;
+  setTheme(name);
+}
+applyLook();
+deviceDark.onchange = applyLook;
 
 // ---------- audio ----------
 let ctx, analyser, stream, source, samples, lowpass;
@@ -71,7 +82,7 @@ async function startMic() {
 }
 
 // Ocarina notes, and telling singers apart, need higher sounds than a cello does.
-function tuneMic(group = false) { if (lowpass) lowpass.frequency.value = group || ocarina() ? 3500 : 1300; }
+function tuneMic(high = false) { if (lowpass) lowpass.frequency.value = high || ocarina() ? 3500 : 1300; }
 
 function closeMic() {
   stream?.getTracks().forEach(t => t.stop());
@@ -97,9 +108,10 @@ function playClick(at, accent, out) {
 
 // ---------- shared UI ----------
 const SCREENS = ['home', 'pick', 'setup', 'tuner', 'options', 'play', 'results'];
-let screen = 'home', matching = null, keys = null;
+let screen = 'home', matching = null, keys = null, quietUntil = 0;   // no listening for strings until then, while the game itself is playing
 function show(name, focus) {
-  screen = name; matching = null;
+  screen = name; matching = null; quietUntil = 0;
+  stopParty();
   for (const id of SCREENS) $(id).hidden = id !== name;
   $('error').hidden = true;
   window.scrollTo(0, 0);
@@ -113,7 +125,7 @@ function show(name, focus) {
 const STRINGS = { C: 36, G: 43, D: 50, A: 57 };
 const HOLDS = { 36: 0.35, 43: 0.12, 50: 0.12, 57: 0.35 };   // moving is quick and easy to undo; choosing takes a little longer
 const ON_STRING = {
-  pick: { C: () => $('chooseSong').click(), G: () => movePick(-1), D: () => movePick(1) },
+  pick: { C: () => choose(shown[picked].s), G: () => movePick(-1), D: () => movePick(1) },
   setup: { C: () => $('start').click(), G: () => changeSpeed(-1), D: () => changeSpeed(1), A: () => $('setupBack').click() },
   results: { C: () => $('again').click(), G: () => changeSpeed(-1), D: () => changeSpeed(1), A: () => $('back').click() },
 };
@@ -127,6 +139,7 @@ function badge(string) {
 }
 const nameButton = (id, text, string) => $(id).replaceChildren(text, badge(string));
 function listenForStrings() {
+  if (ctx.currentTime < quietUntil) return;
   const { midi, rms } = hear(undefined, undefined, Object.values(STRINGS).map(m => ({ freq: midiToFreq(m, tuning()) })));
   const got = keys.push({ t: ctx.currentTime, midi, rms });
   if (!got || (got.repeat && screen !== 'pick')) return;   // holding on runs through the songs, but changes the speed once
@@ -166,12 +179,18 @@ const slot = () => ({ voice: 'vocal', ocarina: 'ocarina' })[settings.mode] ?? 's
 const canSplit = s => singing() && Boolean(s.chords);
 const singerCount = (s = song) => canSplit(s) ? settings.singers[s.id] ?? s.raw.singers ?? 1 : 1;
 
-const speedOf = s => bpmAt(s, settings.speed);
 
 // Songs the player added, kept as text in this browser.
 let mine = [];
+// Played from this computer, the game also shows the private songs named in my-songs/list.txt. That folder is never published.
+let folder = [];
+if (['localhost', '127.0.0.1'].includes(location.hostname)) try {
+  const read = async name => { const reply = await fetch(`my-songs/${name}`); if (!reply.ok) throw new Error(name); return reply.text(); };
+  folder = await Promise.all((await read('list.txt')).split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(read));
+} catch { folder = []; }
 function loadMine() {
-  mine = store.get('mine', []).flatMap(text => { try { return [{ text, sung: parseSong(text) }]; } catch { return []; } })
+  mine = [...store.get('mine', []), ...folder].flatMap(text => { try { return [{ text, sung: parseSong(text) }]; } catch { return []; } })
+    .filter((m, i, all) => all.findIndex(x => x.sung.id === m.sung.id) === i)   // a copy edited in this browser comes first
     .map(m => ({ ...m, played: forCello(m.sung) }));
 }
 loadMine();
@@ -195,10 +214,10 @@ const scoreKey = s => s.id + (s.mine && singing() ? ':sung' : s.mine && ocarina(
 function allScores() {
   const saved = store.get('scores', null);
   if (saved) {
-    if (!Object.values(saved).some(s => s.moderate)) return saved;
+    if (!Object.values(saved).some(s => s.moderate)) return dropFails(saved);
     const moved = dropModerate(saved);
     store.set('scores', moved);
-    return moved;
+    return dropFails(moved);
   }
   const old = fromOldBests(store.get('best', {}), settings.speeds ?? {}, [...SONGS, ...VOCALS, ...mine.map(m => m.sung)]);
   store.set('scores', old);
@@ -207,7 +226,16 @@ function allScores() {
 
 const cell = (tag, text, cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
 
-// One song in the list is selected, for the buttons under it and the strings. Clicking a song goes straight in.
+// Difficulty from 1 to 10 as a row of cellos, or music notes for singing, filled up to the level. Songs people add have no level.
+function cellos(level) {
+  const row = cell('i', '', `cellos ${singing() ? 'notes ' : ''}${level < 4 ? 'easy' : level < 7 ? 'medium' : 'hard'}`);
+  row.style.setProperty('--level', level);
+  row.setAttribute('role', 'img');
+  row.ariaLabel = row.title = `Difficulty ${level} of 10`;
+  return row;
+}
+
+// One song in the list is selected, for the strings. Clicking a song goes straight in.
 let shown = [], picked = 0;
 function choose(s) {
   song = s.id === SIGHT ? sightReading() : s;
@@ -218,12 +246,12 @@ function choose(s) {
 function movePick(by, behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') {
   picked = (picked + by + shown.length) % shown.length;
   shown.forEach(({ button }, i) => { button.classList.toggle('picked', i === picked); button.ariaCurrent = i === picked ? 'true' : null; });
-  nameButton('chooseSong', `Choose ${shown[picked].s.title}`, 'C');
+  // Show which string does what: C opens the selected song, G and D go to the ones either side.
+  for (const k of $('songs').querySelectorAll('kbd')) k.remove();
+  const at = by => shown[(picked + by + shown.length) % shown.length].button.querySelector('b');
+  for (const [by, string] of [[0, 'C'], [-1, 'G'], [1, 'D']]) at(by).append(badge(string));
   shown[picked].button.scrollIntoView({ block: 'nearest', behavior });
 }
-$('prevSong').onclick = () => movePick(-1);
-$('nextSong').onclick = () => movePick(1);
-$('chooseSong').onclick = () => choose(shown[picked].s);
 
 // Level select: every song with its grade at each speed.
 function openPick() {
@@ -234,12 +262,14 @@ function openPick() {
     : 'Play each note as the line reaches it.';
   $('ocarinaRow').hidden = $('matchRow').hidden = !ocarina(); $('ocarina').value = settings.ocarina;
   $('match').textContent = 'Match my ocarina'; $('matchNote').textContent = matchHelp();
-  const list = settings.mode !== 'cello' ? songList() : [...songList(), { id: SIGHT, title: 'Sight-reading', by: 'A new tune every time', level: 3 }];
+  const list = settings.mode !== 'cello' ? songList() : [...songList(), { id: SIGHT, title: 'Sight-reading', by: 'A new tune every time', level: 5 }];
   const book = list.filter(s => s.suzuki).sort((a, b) => a.suzuki - b.suzuki);
+  const carols = list.filter(s => s.christmas);
   const button = s => {
     const b = cell('button', '', 'song');
     b.type = 'button';
-    b.append(cell('b', s.title), cell('span', `${['My song', 'Beginner', 'Easy', 'Medium', 'Hard'][s.level]}, ${s.by}`));
+    b.append(cell('b', s.title), cell('span', s.level ? s.by : `My song, ${s.by}`));
+    if (s.level) b.append(cellos(s.level));
     if (s.id !== SIGHT) {
       const grades = cell('div', '', 'grades');
       grades.append(...Object.entries(SPEEDS).filter(([, s]) => !s.waits).map(([speed, { label }]) => {
@@ -254,7 +284,7 @@ function openPick() {
     return b;
   };
   shown = [];
-  $('songs').replaceChildren(...list.filter(s => !s.suzuki).map(button), ...book.length ? [cell('h3', 'Pieces from Suzuki Cello Book 2'), ...book.map(button)] : []);
+  $('songs').replaceChildren(...list.filter(s => !s.suzuki && !s.christmas).map(button), ...carols.length ? [cell('h3', 'Christmas carols'), ...carols.map(button)] : [], ...book.length ? [cell('h3', 'Pieces from Suzuki Cello Book 2'), ...book.map(button)] : []);
   show('pick');
   picked = Math.max(0, shown.findIndex(({ s }) => s.id === song.id));
   movePick(0, 'auto');
@@ -262,29 +292,37 @@ function openPick() {
 
 const speedNames = Object.keys(SPEEDS);
 const speedBy = by => speedNames[speedNames.indexOf(settings.speed) + by];
-function changeSpeed(by) {
-  if (!speedBy(by)) return;
-  settings.speed = speedBy(by); save();
+const changeSpeed = by => { if (speedBy(by)) setSpeed(speedBy(by)); };
+function setSpeed(speed) {
+  settings.speed = speed; save();
   if (screen === 'setup') drawSetup(); else drawAgain();
+}
+
+// The speeds as rows of a table, easiest first, with the song's best at each. Clicking a row selects it; G and D move up and down.
+function drawSpeeds(id) {
+  const mark = allScores()[scoreKey(song)] ?? {}, scored = song.id !== SIGHT, head = cell('div', '', 'head');
+  head.append(...['Speed', 'Grade', 'Score', 'Accuracy'].map((text, i) => cell('span', i && !scored ? '' : text)));
+  head.ariaHidden = 'true';   // each row says what its numbers are
+  $(id).replaceChildren(head, ...Object.entries(SPEEDS).map(([speed, { label, waits }]) => {
+    const b = cell('button', '', speed), got = mark[speed], name = cell('span', '', 'name'), title = cell('b', label);
+    const tempo = waits ? 'Waits for you' : `${bpmAt(song, speed)} bpm`, best = [got?.letter, got?.points && got.points.toLocaleString(), got?.accuracy && `${got.accuracy}%`];
+    b.type = 'button';
+    b.setAttribute('aria-pressed', speed === settings.speed);
+    b.ariaLabel = `${label}, ${tempo}${waits || !scored ? '' : got ? `, best: ${['grade', 'score', 'accuracy'].map((k, i) => best[i] && `${k} ${best[i]}`).filter(Boolean).join(', ')}` : ', no score yet'}`;
+    if (speed === speedBy(-1)) title.append(badge('G')); else if (speed === speedBy(1)) title.append(badge('D'));
+    name.append(title, cell('small', tempo));
+    b.append(name, ...best.map(x => cell('span', waits || !scored ? '' : x || '–', 'num')));
+    b.onclick = () => { setSpeed(speed); $(id).querySelector(`.${speed}`).focus(); };
+    return b;
+  }));
 }
 
 function openSetup() { drawSetup(); show('setup', 'start'); }
 
 function drawSetup() {
-  const mark = allScores()[scoreKey(song)] ?? {};
   $('setupTitle').textContent = song.title;
   $('setupBy').textContent = song.by;
-  $('speeds').replaceChildren(...Object.entries(SPEEDS).map(([speed, { label, waits }], i) => {
-    const b = cell('button', ''), got = mark[speed];
-    b.type = 'button';
-    b.setAttribute('aria-pressed', speed === settings.speed);
-    b.append(cell('b', label), cell('span', waits ? 'Waits until you hit each note. No scores.' : `${bpmAt(song, speed)} bpm`, 'num'));
-    if (song.id !== SIGHT && !waits) b.append(cell('span', got ? got.points ? got.points.toLocaleString() : got.letter : '–', 'high num'),
-      cell('span', !got ? 'No score yet' : got.accuracy ? `High score, ${got.points ? got.letter + ' ' : ''}${got.accuracy}%` : `High score, ${got.letter}`));
-    if (speed === speedBy(-1)) b.append(badge('G')); else if (speed === speedBy(1)) b.append(badge('D'));
-    b.onclick = () => { settings.speed = speed; save(); drawSetup(); $('speeds').children[i].focus(); };
-    return b;
-  }));
+  drawSpeeds('speeds');
   nameButton('start', singing() ? 'Sing' : 'Play', 'C'); $('listen').textContent = 'Hear it first';
   $('editSong').hidden = !song.mine;
   $('octaveUpRow').hidden = settings.mode !== 'cello'; $('octaveUp').checked = settings.octaveUp;
@@ -299,7 +337,7 @@ function drawGroup() {
   const n = singerCount();
   $('singersRow').hidden = !singing();
   $('singers').value = String(n); $('singers').disabled = !canSplit(song);
-  $('singersHelp').textContent = !canSplit(song) ? 'Add chords to this song to sing it in parts.'
+  $('singersHelp').textContent = !canSplit(song) ? song.mine ? 'Add chords to this song to sing it in parts.' : 'This one is for a single singer.'
     : n > 1 ? 'Share one mic and stand about the same distance from it. Each singer follows their own staff.' : '';
   $('hearRow').hidden = n < 2;
   const parts = n > 1 ? makeParts(arrangeVocal(song, settings.key), n).parts : [];
@@ -361,12 +399,15 @@ function drawOptions() {
   $('speaker').value = settings.speaker; $('speakerOut').textContent = settings.speaker + ' ms';
   $('offset').value = settings.offset; $('offsetOut').textContent = settings.offset + ' ms';
   $('piano').value = settings.piano; $('pianoOut').textContent = settings.piano ? settings.piano + '%' : 'Off';
+  $('look').value = settings.look; $('band').value = settings.band;
   $('level').value = settings.level; $('death').value = settings.death; $('a4').value = settings.a4;
   for (const k of TOGGLES) $(k).checked = settings[k];
   $('resetScores').disabled = !Object.keys(allScores()).length;
 }
 $('level').append(...Object.entries(LEVELS).map(([k, v]) => new Option(v.label, k)));
 $('death').append(...Object.entries(DEATHS).map(([k, label]) => new Option(label, k)));
+$('look').onchange = e => { settings.look = e.target.value; save(); applyLook(); };
+$('band').onchange = e => { settings.band = e.target.value; save(); };
 $('death').onchange = e => { settings.death = e.target.value; save(); };
 $('level').onchange = e => { settings.level = e.target.value; save(); };
 for (const k of TOGGLES) $(k).onchange = e => { settings[k] = e.target.checked; save(); };
@@ -418,12 +459,12 @@ function edError(message) { $('edError').textContent = message; $('edError').hid
 function openEditor(text) {
   editing = text;
   $('edText').value = text ?? TEMPLATE;
-  $('edDelete').hidden = text === null;
+  $('edDelete').hidden = text === null || folder.includes(text);
   edError('');
   $('editor').showModal();
 }
 function keepMine(texts) {
-  store.set('mine', texts);
+  store.set('mine', texts.filter(t => !folder.includes(t)));
   loadMine();
 }
 $('addSong').onclick = () => openEditor(null);
@@ -446,7 +487,7 @@ $('edSave').onclick = () => {
   const others = mine.filter(m => m.text !== editing);
   if (others.some(m => m.sung.id === parsed.id)) return edError(`You already have a song called "${parsed.title}". Change the title, or edit that one.`);
   keepMine([...others.map(m => m.text), text]);
-  if (!mine.some(m => m.sung.id === parsed.id) || !store.get('mine', []).includes(text)) return edError('This browser is blocking storage, so the song can\'t be saved.');
+  if (!mine.some(m => m.sung.id === parsed.id) || !folder.includes(text) && !store.get('mine', []).includes(text)) return edError('This browser is blocking storage, so the song can\'t be saved.');
   store.set(slot(), parsed.id);
   $('editor').close(); recallSong(); openSetup();
 };
@@ -478,14 +519,14 @@ function makeLanes(lines, demo) {
       seeker: new Seeker(rulesFor(settings.level, { anyOctave: settings.anyOctave && lines.length === 1 })), arrived: null, waits: [],
     });
     return {
-      name, label, song: line, notes: line.notes, view: new StaffView(canvas), runs: noteRuns(line.notes), fresh, ...fresh(),
+      name, label, song: line, notes: line.notes, view: new StaffView(canvas), runs: noteRuns(line.notes), lead: leadFor(settings.mode, line.notes), fresh, ...fresh(),
       treble: inTreble() && !(lines.length > 1 && average < 52),   // low parts read better in bass clef
     };
   });
 }
 
 // With a `phrase` from the results, only that is played, over and over until the player stops.
-async function begin(demo, phrase = null) {
+async function begin(demo, phrase = null, speed = settings.speed) {
   if (starting) return;
   starting = true;
   try { await (demo ? openAudio() : openMic()); }
@@ -501,32 +542,49 @@ async function begin(demo, phrase = null) {
     drawSetup();
   }
 
-  const secPerBeat = 60 / speedOf(song), arranged = singing() ? arrangeVocal(song, settings.key) : arrange(song, chosenKey() ?? song.sharps, settings.octaveUp && settings.mode === 'cello');
+  const secPerBeat = 60 / bpmAt(song, speed), arranged = singing() ? arrangeVocal(song, settings.key) : arrange(song, chosenKey() ?? song.sharps, settings.octaveUp && settings.mode === 'cello');
   const split = singerCount() > 1 ? makeParts(arranged, singerCount(), settings.partOctaves) : null;
   const lines = (split ? split.parts : [{ name: '', song: arranged }]).map(p => ({ name: p.name, song: phrase ? excerpt(p.song, phrase) : p.song })).map(p => ({
     name: p.name,
     song: { ...p.song, secPerBeat, notes: p.song.notes.map(n => Object.assign(n, { start: n.beat * secPerBeat, end: (n.beat + n.beats) * secPerBeat })) },
   }));
-  const backing = split ? split.backing : arranged, group = lines.length > 1;
+  const orchestra = settings.band === 'orchestra' || Boolean(song.real), backing = split ? split.backing : arranged, group = lines.length > 1;
   const { cutFrom = 0, totalBeats } = lines[0].song;
-  const accompaniment = () => pianoPart(backing).filter(n => n.beat >= cutFrom - 1e-6 && n.beat < cutFrom + totalBeats - 1e-6)
+  const accompaniment = () => (orchestra ? orchestraPart : pianoPart)(backing).filter(n => n.beat >= cutFrom - 1e-6 && n.beat < cutFrom + totalBeats - 1e-6)
     .map(n => ({ ...n, beat: n.beat - cutFrom, beats: Math.min(n.beats, cutFrom + totalBeats - n.beat) }));
   // One bar of count-in, or more when bars go by quickly. Practice just goes to the first note and waits.
-  const practice = !demo && Boolean(SPEEDS[settings.speed].waits);
+  const practice = !demo && Boolean(SPEEDS[speed].waits);
   const countIn = practice ? 0 : song.beatsPerBar * Math.ceil(2.6 / (song.beatsPerBar * secPerBeat));
   const out = new GainNode(ctx, { gain: 1 }); out.connect(ctx.destination);
-  const pianoOut = new GainNode(ctx, { gain: (settings.piano / 100) ** 2 * 2 }); pianoOut.connect(makeHall(ctx, out));
-  const toneOut = new GainNode(ctx, { gain: 1 / Math.sqrt(lines.length) }); toneOut.connect(out);
-  tuneMic(group);
+  const hall = makeHall(ctx, out);
+  const pianoOut = new GainNode(ctx, { gain: (settings.piano / 100) ** 2 * 2 }); pianoOut.connect(hall);
+  const toneOut = new GainNode(ctx, { gain: 1 / Math.sqrt(lines.length) }); toneOut.connect(orchestra ? hall : out);
+  // Listening normally stops around B5. A song that climbs near there or past it needs the game to hear higher.
+  const top = midiToFreq(Math.max(...lines.flatMap(l => l.song.notes.map(n => n.midi))), tuning()) * 1.2, reach = singing() && top > 1020 ? top : undefined;
+  tuneMic(group || Boolean(reach));
   const lead = !practice ? countIn * secPerBeat : singing() ? 2.6 : 0.3;   // time for the starting notes
   const opening = practice ? Math.min(...lines.map(l => l.song.notes[0].start)) : 0;
+  const lanes = makeLanes(lines, demo), part = settings.piano && !practice ? accompaniment() : [];
+  // Only the instruments this song uses. They are bigger than the piano, so they get longer to arrive.
+  if (orchestra) {
+    const wanted = [...part.map(n => n.on), ...(demo || settings.guide ? lanes.map(l => l.lead) : [])];
+    if (wanted.length) {
+      const chosen = song;
+      starting = true;
+      $(demo ? 'listen' : 'start').textContent = 'Loading orchestra…';
+      await Promise.race([loadOrchestra(ctx, wanted), new Promise(done => setTimeout(done, 20000))]);
+      starting = false;
+      drawSetup();
+      if (song !== chosen) return;   // another song was picked in the meantime
+    }
+  }
   game = {
-    demo, group, practice, secPerBeat, countIn, out, pianoOut, toneOut, lanes: makeLanes(lines, demo),
+    demo, group, practice, orchestra, reach, secPerBeat, countIn, out, pianoOut, toneOut, lanes,
     health: new Health(settings.level, lines.length, settings.death !== 'never' && !phrase), calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
     beatsPerBar: song.beatsPerBar, pulse: song.dotted ? 1.5 : 1, totalBeats, sharps: arranged.sharps,
     zero: ctx.currentTime + 0.3 + lead - opening,
-    nextClick: -countIn, loop: phrase && { phrase, pass: 1, last: null, best: null }, opening,
-    piano: settings.piano && !practice ? accompaniment() : [], nextPiano: 0, delay: practice ? 0 : speakerDelay(), lastFrame: -99, paused: false,
+    nextClick: -countIn, loud: 0, restartKey: null, best: demo || phrase || practice || song.id === SIGHT ? 0 : allScores()[scoreKey(song)]?.[speed]?.points ?? 0, beaten: false, loop: phrase && { phrase, speed, pass: 1, last: null, best: null }, opening,
+    piano: part, nextPiano: 0, delay: practice ? 0 : speakerDelay(), lastFrame: -99, paused: false,
   };
   const from = game.zero + opening - lead;
   if (group && !demo) {
@@ -538,10 +596,12 @@ async function begin(demo, phrase = null) {
     const first = lines[0].song.notes[0].midi, pc = first % 12;
     playPiano(ctx, settings.anyOctave ? pc + (pc < 7 ? 60 : 48) : first, from, practice ? 1.6 : Math.min(1.6, (countIn - 1) * secPerBeat), 1, tuning(), out);
   }
-  $('title').textContent = `${song.title}, ${phrase ? `${phrase.name.toLowerCase()}, ` : ''}${demo ? 'listening' : SPEEDS[settings.speed].label.toLowerCase()}`;
+  $('title').textContent = `${song.title}, ${phrase ? `${phrase.name.toLowerCase()}, ` : ''}${demo ? 'listening' : SPEEDS[speed].label.toLowerCase()}`;
   $('playTuner').hidden = demo || group; $('healthRow').hidden = demo || practice;
   document.querySelectorAll('#play .stat').forEach(e => (e.hidden = demo || practice));
   if (phrase) { $('healthRow').hidden = $('pointsStat').hidden = true; } else $('lastStat').hidden = $('bestStat').hidden = true;
+  if (demo || group || settings.mode !== 'cello') $('restart').textContent = 'Restart'; else nameButton('restart', 'Restart', 'C');
+  $('pointsStat').classList.remove('beaten'); $('shout').hidden = true;
   $('quit').textContent = phrase ? 'Done' : 'Quit';
   $('streakStat').hidden = demo || practice || group;
   $('pause').textContent = 'Pause'; $('cover').textContent = '';
@@ -554,8 +614,9 @@ function nextPass() {
   const g = game, real = ctx.currentTime, { loop } = g, { phrase } = loop;
   if (!g.practice) {
     loop.last = g.lanes.reduce((s, l) => s + l.judge.summary().accuracy, 0) / g.lanes.length;
+    if (loop.pass > 1 && loop.last > loop.best) shout('NEW BEST!', `${pct(loop.last)}% on this phrase`);
     loop.best = Math.max(loop.best ?? 0, loop.last);
-    phrase.practised = Math.max(phrase.practised ?? 0, loop.last);
+    phrase.practised[loop.speed] = Math.max(phrase.practised[loop.speed] ?? 0, loop.last);
   }
   loop.pass++;
   for (const lane of g.lanes) {
@@ -612,6 +673,17 @@ const detail = (r, level) => {
   return [['Perfect', 'Great', 'OK', 'Missed'].includes(plain) ? '' : plain, r.vibrato ? 'vibrato bonus' : ''].filter(Boolean).join(', ');
 };
 
+// Big news while playing, over the top bar so the music stays readable.
+let shouting = 0;
+function shout(text, sub) {
+  const box = $('shout');
+  box.replaceChildren(cell('b', text), cell('span', sub));
+  box.hidden = true; void box.offsetWidth; box.hidden = false;   // starts its animation again
+  clearTimeout(shouting);
+  shouting = setTimeout(() => { box.hidden = true; }, 2600);
+  party('small');
+}
+
 // One note has been judged: score it, light it up and move the health bar.
 function land(lane, index, r) {
   const g = game, j = lane.judge, note = lane.notes[index], run = lane.runs.get(index), now = ctx.currentTime, beat = note.beat;
@@ -631,6 +703,14 @@ function land(lane, index, r) {
   } else if (j.streak && j.streak % 25 === 0) {
     lane.popups = [{ text: `${j.streak} COMBO!`, sub: WORDS[r.grade], grade: 'run', at: now, beat }];
     lane.view.burst(note.step, COLORS.run, 2, g.calm, beat);
+  }
+  const total = g.lanes.reduce((s, l) => s + l.judge.points, 0);
+  if (g.health.dead) $('pointsStat').classList.remove('beaten');   // a failed run sets no record
+  else if (g.best && !g.beaten && total > g.best) {
+    g.beaten = true;
+    shout('NEW RECORD!', `You beat ${g.best.toLocaleString()}. Keep going!`);
+    $('pointsStat').classList.add('beaten');
+    for (const l of g.lanes) l.view.burst(note.step, COLORS.run, 2, g.calm, beat);
   }
   $('streak').className = 'num';
   if (r.keeps) requestAnimationFrame(() => { $('streak').className = 'num bump'; });
@@ -709,6 +789,23 @@ function seek(lane, now, midi, rms) {
   lane.seeker.next(repeated(lane.notes[i + 1]));
 }
 
+// Holding the open C string mid-song starts again, unless a low C belongs there.
+function listenForRestart(t, now, { midi, rms }) {
+  const g = game, { notes, judge } = g.lanes[0], i = judge.results.length, low = STRINGS.C;
+  const isC = n => n && (judge.level.anyOctave ? n.midi % 12 === low % 12 : n.midi === low);
+  const due = g.practice ? notes.slice(Math.max(0, i - 1), i + 2).some(isC) : notes.some(n => isC(n) && t > n.start - 0.5 && t < n.end + 0.5);
+  const target = g.practice ? notes[i] : notes.find(n => t >= n.start && t < n.end);
+  if (midi !== null && target && Math.abs(midi - target.midi) < 0.5) g.loud = Math.max(g.loud, rms);
+  // A new listener ignores a string that is already sounding, so a C from the tune can ring on.
+  if (due) { g.restartKey = null; return; }
+  g.restartKey ??= new StringKeys({ [low]: 0.8 });
+  // The piano's own low C can reach the mic, so this has to be about as loud as the playing so far.
+  const beat = now / g.secPerBeat, pianoC = g.piano.some(n => n.midi <= low && n.midi % 12 === low % 12 && beat >= n.beat && beat < n.beat + n.beats + 1);
+  const enough = g.loud ? rms >= g.loud * 0.5 : !pianoC;
+  const got = g.restartKey.push({ t: ctx.currentTime, midi: enough ? midi : null, rms });
+  if (got && !got.repeat) begin(false, g.loop?.phrase, g.loop?.speed);
+}
+
 function step() {
   const g = game, real = ctx.currentTime;
   if (g.practice) g.zero = Math.max(g.zero, real - gate(g));   // hold the clock at the note being waited for
@@ -727,14 +824,18 @@ function step() {
     if (g.demo && g.group && settings.hearPart !== 'all' && Number(settings.hearPart) !== i) return;
     while (lane.nextTone < lane.notes.length && lane.notes[lane.nextTone].start < sent + ahead) {
       const n = lane.notes[lane.nextTone++];
-      playPiano(ctx, n.midi, Math.max(ctx.currentTime, g.zero + n.start), n.end - n.start, 0.95, tuning(), g.toneOut);
+      const at = Math.max(ctx.currentTime, g.zero + n.start);
+      if (g.orchestra) playOrchestra(ctx, lane.lead, n.midi, at, n.end - n.start, 0.95, tuning(), g.toneOut, true);
+      else playPiano(ctx, n.midi, at, n.end - n.start, 0.95, tuning(), g.toneOut);
     }
   });
   while (g.nextPiano < g.piano.length && g.piano[g.nextPiano].beat * g.secPerBeat < sent + ahead) {
     const n = g.piano[g.nextPiano++];
     // Hands aren't machines: chords roll slightly from the bottom, and touch varies a little.
     const loose = (n.midi - 36) * 0.0006 + Math.random() * 0.008, touch = n.vel * (0.93 + Math.random() * 0.14);
-    playPiano(ctx, n.midi, Math.max(ctx.currentTime, g.zero + n.beat * g.secPerBeat + loose), n.beats * g.secPerBeat, touch, tuning(), g.pianoOut);
+    const at = Math.max(ctx.currentTime, g.zero + n.beat * g.secPerBeat + loose), lasts = n.beats * g.secPerBeat;
+    if (n.on) playOrchestra(ctx, n.on, n.midi, at, lasts, touch, tuning(), g.pianoOut);
+    else playPiano(ctx, n.midi, at, lasts, touch, tuning(), g.pianoOut);
   }
 
   if (!g.demo && real - g.lastFrame >= 0.01) {
@@ -751,8 +852,9 @@ function step() {
     } else {
       // A cello's other strings ring on, so say which note is due.
       const t = g.practice ? now : now - WINDOW_CENTER - settings.offset / 1000;
-      const heard = hear(undefined, undefined, settings.mode === 'cello' ? g.lanes[0].judge.expecting(t, m => midiToFreq(m, tuning())) : []);
+      const heard = hear(g.reach, undefined, settings.mode === 'cello' ? g.lanes[0].judge.expecting(t, m => midiToFreq(m, tuning())) : []);
       if (g.practice) seek(g.lanes[0], now, heard.midi, heard.rms); else follow(g.lanes[0], t, heard.midi, heard.rms);
+      if (settings.mode === 'cello' && !starting) listenForRestart(t, now, heard);
     }
   }
 
@@ -821,6 +923,7 @@ function noteStrip(judge, notes, sharps) {
 }
 
 // How each phrase went, for the results. Picking one practises it on repeat.
+const PHRASE_SPEEDS = ['slow', 'full'];
 let phrases = [];
 function ratePhrases(lanes, sharps) {
   // In a round everyone is somewhere else in the song, so its phrases can't be lifted out.
@@ -831,7 +934,7 @@ function ratePhrases(lanes, sharps) {
     const words = song.notes.filter(n => n.word && within(n, p)).map(n => n.word).join(' ').replace(/- /g, '').split(' ').filter(Boolean);
     const first = lanes[0].notes.filter(n => within(n, p)).slice(0, 4).map(n => midiName(n.midi, sharps)).join(' ');
     return {
-      ...p, name: `Phrase ${i + 1}`, accuracy: mean('score'), pitch: mean('pitch'), rhythm: mean('rhythm'),
+      ...p, practised: {}, name: `Phrase ${i + 1}`, accuracy: mean('score'), pitch: mean('pitch'), rhythm: mean('rhythm'),
       waited: lanes.reduce((s, l) => s + l.waits.reduce((t, w, k) => t + (within(l.notes[k], p) ? w.wait : 0), 0), 0),
       start: words.length ? `"${words.slice(0, 5).join(' ')}${words.length > 5 ? '…' : ''}"` : `Starts ${first}`,
     };
@@ -844,17 +947,22 @@ function drawPhrases() {
   const worst = !phrases.length ? null : waits ? phrases.reduce((a, b) => (b.waited > a.waited ? b : a)) : rated.length ? rated.reduce((a, b) => (b.accuracy < a.accuracy ? b : a)) : null;
   const marked = worst && phrases.length > 1 && (waits ? worst.waited > 1.5 : worst.accuracy < 0.9) ? worst : null;
   $('phraseBox').hidden = !phrases.length;
-  $('phraseHelp').textContent = `Pick one to play it on repeat at this speed: ${SPEEDS[settings.speed].label}. Slower and Faster above change it.`;
+  $('phraseHelp').textContent = 'Play any of them on repeat until you press Done.';
   $('phrases').replaceChildren(...phrases.map(p => {
-    const b = make('button', '', p === marked ? 'worst' : ''), a = p.accuracy;
-    b.type = 'button';
+    const card = make('div', '', p === marked ? 'phrase worst' : 'phrase'), a = p.accuracy, row = make('div', '', 'row');
     const score = waits ? `${p.waited.toFixed(1)} s` : a === null ? '–' : pct(a) + '%';
-    b.append(make('b', p === marked ? `${p.name}, needs the most work` : p.name), make('strong', score, waits || a === null ? 'num' : `num ${a >= 0.85 ? 'good' : a >= 0.65 ? 'fair' : 'poor'}`),
+    row.append(...PHRASE_SPEEDS.map(speed => {
+      const b = make('button', `Practice ${SPEEDS[speed].label.toLowerCase()}`), best = p.practised[speed];
+      b.type = 'button';
+      b.setAttribute('aria-label', `${p.name}, practice ${SPEEDS[speed].label.toLowerCase()}`);
+      if (best !== undefined) b.append(make('small', `Best ${pct(best)}%`));
+      b.onclick = () => begin(false, p, speed);
+      return b;
+    }));
+    card.append(make('b', p === marked ? `${p.name}, needs the most work` : p.name), make('strong', score, waits || a === null ? 'num' : `num ${a >= 0.85 ? 'good' : a >= 0.65 ? 'fair' : 'poor'}`),
       make('span', `${p.firstBar === p.lastBar ? `Bar ${p.firstBar}` : `Bars ${p.firstBar} to ${p.lastBar}`}. ${p.start}`),
-      make('span', waits ? 'spent finding notes' : a === null ? 'Not reached' : `Pitch ${pct(p.pitch)}%, rhythm ${pct(p.rhythm)}%`));
-    if (p.practised) b.append(make('span', `Best on repeat: ${pct(p.practised)}%`, 'practised'));
-    b.onclick = () => begin(false, p);
-    return b;
+      make('span', waits ? 'spent finding notes' : a === null ? 'Not reached' : `Pitch ${pct(p.pitch)}%, rhythm ${pct(p.rhythm)}%`), row);
+    return card;
   }));
 }
 
@@ -869,6 +977,7 @@ function finishPractice() {
   $('banner').textContent = `You played all ${count} notes.${slow.length ? ` Slowest to find: ${slow.join(', ')}.` : ''}`;
   $('unsaved').hidden = $('fixDelay').hidden = true;
   $('moreScores').replaceChildren(); $('reports').replaceChildren();
+  $('record').hidden = true;
   showResults(false);
 }
 
@@ -882,10 +991,8 @@ function showResults(graded) {
 
 // The speed can be changed here, ready for playing again.
 function drawAgain() {
-  const name = speed => (speed ? `: ${SPEEDS[speed].label}` : ''), slower = speedBy(-1), faster = speedBy(1);
-  nameButton('again', `Play again${name(settings.speed)}`, 'C');
-  nameButton('slower', `Slower${name(slower)}`, 'G'); $('slower').disabled = !slower;
-  nameButton('faster', `Faster${name(faster)}`, 'D'); $('faster').disabled = !faster;
+  drawSpeeds('againSpeeds');
+  nameButton('again', 'Play again', 'C');
   drawPhrases();
 }
 
@@ -896,15 +1003,16 @@ function finish(failed) {
   const score = pct(mean('accuracy')), points = sum('points');
   const results = lanes.flatMap(l => l.judge.results), fullCombo = !failed && results.every(r => r.keeps), allPerfect = !failed && results.every(r => r.grade === 'perfect');
   const letter = letterGrade(mean('accuracy'), { fullCombo, allPerfect, failed }), runsHit = lanes.reduce((s, l) => s + (l.runsHit ?? 0), 0);
-  let run = null;
+  let run = null, before = 0;
   if (song.id !== SIGHT) {
+    before = allScores()[scoreKey(song)]?.[settings.speed]?.points ?? 0;
     run = addRun(allScores(), scoreKey(song), settings.speed, { points, accuracy: score, letter });
-    $('unsaved').hidden = store.set('scores', run.scores);
+    $('unsaved').hidden = failed || store.set('scores', run.scores);
   } else $('unsaved').hidden = true;
   $('resTitle').textContent = `${song.title}, ${SPEEDS[settings.speed].label.toLowerCase()}`;
   $('letter').textContent = letter; $('letter').className = letter;
   $('letter').setAttribute('aria-label', `Grade ${letter}`);
-  $('banner').textContent = failed ? `${results.length < sum('total') ? `You made it ${pct(results.length / sum('total'))}% of the way.` : 'You reached the end, but your health ran out.'}${run?.record ? ' New high score!' : ' Try again?'}` : [allPerfect ? 'ALL PERFECT!' : fullCombo ? 'FULL COMBO!' : 'Song cleared!', run?.record ? 'New high score!' : ''].join(' ').trim();
+  $('banner').textContent = failed ? `${results.length < sum('total') ? `You made it ${pct(results.length / sum('total'))}% of the way.` : 'You reached the end, but your health ran out.'} Try again?` : allPerfect ? 'ALL PERFECT!' : fullCombo ? 'FULL COMBO!' : 'Song cleared!';
   $('tally').replaceChildren(...Object.entries(WORDS).map(([grade, word]) => {
     const li = make('li', word.replace('!', ''));
     li.style.color = COLORS[grade];
@@ -917,7 +1025,7 @@ function finish(failed) {
     return d;
   });
   $('scores').replaceChildren(...stats([
-    [points.toLocaleString(), 'points'], ...(run ? [[run.entry.points.toLocaleString(), 'high score']] : []),
+    [points.toLocaleString(), 'points'], ...(run?.entry ? [[run.entry.points.toLocaleString(), 'high score']] : []),
     [score + '%', group ? 'accuracy together' : 'accuracy'], ...(group ? [] : [[all[0].bestStreak, 'best combo']]),
   ]));
   $('moreScores').replaceChildren(...stats([
@@ -934,6 +1042,9 @@ function finish(failed) {
   }));
 
   ratePhrases(lanes, sharps);
+  $('record').hidden = !run?.record;
+  $('record').classList.add('fresh');
+  $('recordBy').textContent = before ? `${(points - before).toLocaleString()} more than your old best of ${before.toLocaleString()}` : 'Your first score at this speed';
 
   // A steady early or late bias is more likely mic delay than the players.
   const timed = all.filter(s => s.timedNotes >= 6), ms = timed.length ? Math.round(1000 * median(timed.map(s => s.timing))) : 0;
@@ -942,22 +1053,45 @@ function finish(failed) {
   $('fixDelay').textContent = `Set mic delay to ${fixed} ms`;
   $('fixDelay').onclick = () => { settings.offset = fixed; save(); $('fixDelay').hidden = true; };
   showResults(true);
+  if (run?.record) { countUp($('scores').querySelector('b'), before, points); $('letter').classList.add('slam'); }
+  if (run?.record || fullCombo) { party(allPerfect || fullCombo ? 'huge' : 'big'); fanfare(); }
+}
+
+// Roll the points up from the old best.
+function countUp(el, from, to) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const start = performance.now(), turn = now => {
+    if (!el.isConnected) return;
+    const x = Math.max(0, Math.min(1, (now - start) / 1400));
+    el.textContent = Math.round(from + (to - from) * (1 - (1 - x) ** 3)).toLocaleString();
+    if (x < 1) requestAnimationFrame(turn);
+  };
+  turn(start);
+}
+
+// A quick flourish on the piano, as loud as the accompaniment.
+function fanfare() {
+  if (!settings.piano) return;
+  const out = new GainNode(ctx, { gain: (settings.piano / 100) ** 2 * 2 }), from = ctx.currentTime + 0.1;
+  out.connect(ctx.destination);
+  [67, 72, 76, 79, 84].forEach((m, i) => playPiano(ctx, m, from + i * 0.09, 0.3, 0.8, tuning(), out));
+  for (const m of [72, 76, 79, 84]) playPiano(ctx, m, from + 0.62, 0.9, 0.95, tuning(), out);
+  quietUntil = from + 1.9;   // or the mic could take it for a string
 }
 
 function leave() {
-  const phrase = game?.loop?.phrase;
+  const { phrase, speed } = game?.loop ?? {};
   stopGame();
   if (!phrase) return openSetup();
   // Back to the results the phrase was picked from.
+  $('record').classList.remove('fresh'); $('letter').classList.remove('slam');   // no second celebration
   show('results'); drawAgain();
   $('notesBox').open = true;
-  $('phrases').children[phrases.indexOf(phrase)]?.focus();
+  $('phrases').children[phrases.indexOf(phrase)]?.querySelectorAll('button')[PHRASE_SPEEDS.indexOf(speed)]?.focus();
 }
 $('pause').onclick = () => togglePause();
-$('restart').onclick = () => begin(game.demo, game.loop?.phrase);
+$('restart').onclick = () => begin(game.demo, game.loop?.phrase, game.loop?.speed);
 $('quit').onclick = leave;
-$('slower').onclick = () => changeSpeed(-1);
-$('faster').onclick = () => changeSpeed(1);
 $('back').onclick = openPick;
 $('again').onclick = () => begin(false);
 document.addEventListener('keydown', e => {

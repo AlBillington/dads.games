@@ -4,15 +4,32 @@
 import { tabFor } from './ocarina.js';
 import { keyAlter } from './songs.js';
 
-const INK = '#fff1e2', LINE = '#7d5563', PAPER = '#1a0a12', CLEAR = 'rgba(26,10,18,0)', ACCENT = '#ffab4a';
-export const COLORS = { perfect: '#ffe08a', great: '#5df0b0', ok: '#62c8ff', rough: '#ff9d5c', miss: '#ff5b6e', run: '#ff7bd5' };
+const THEMES = {
+  light: {
+    ink: '#17181c', line: '#a6a9b4', paper: '#ffffff', clear: 'rgba(255,255,255,0)', accent: '#e8480c', head: '232,72,12', soft: '#5b5f6b', faded: '#80848f', runFill: 'rgba(194,39,154,.10)', hot: '#7a4fe0',
+    colors: { perfect: '#a86e00', great: '#08834f', ok: '#1268bf', rough: '#c2560a', miss: '#d6203c', run: '#c2279a' },
+    tones: { good: '#0aa565', close: '#dc9500', bad: '#e0263f' }, noTone: 'rgba(90,95,110,.45)',
+  },
+  dark: {
+    ink: '#f4f4f6', line: '#62656f', paper: '#121316', clear: 'rgba(18,19,22,0)', accent: '#ff7a3d', head: '255,122,61', soft: '#c3c6cf', faded: '#8b8f9b', runFill: 'rgba(255,123,213,.16)', hot: '#b9a2ff',
+    colors: { perfect: '#ffe08a', great: '#5df0b0', ok: '#62c8ff', rough: '#ff9d5c', miss: '#ff5b6e', run: '#ff7bd5' },
+    tones: { good: '#3ff0a5', close: '#ffc14d', bad: '#ff5b6e' }, noTone: 'rgba(200,203,214,.45)',
+  },
+};
+let INK, LINE, PAPER, CLEAR, ACCENT, HEAD, SOFT, FADED, RUN_FILL, HOT, TONES, NO_TONE;
+export const COLORS = {};
+export function setTheme(name) {
+  const t = THEMES[name];
+  ({ ink: INK, line: LINE, paper: PAPER, clear: CLEAR, accent: ACCENT, head: HEAD, soft: SOFT, faded: FADED, runFill: RUN_FILL, hot: HOT, tones: TONES, noTone: NO_TONE } = t);
+  Object.assign(COLORS, t.colors);
+}
+setTheme('light');
 // Ocarina holes as they lie on the instrument: [name, x, y, radius]. The thumb holes are drawn below it.
 const HOLES = [
   ['L1', 17, 25, 4.2], ['L2', 35, 24, 5.6], ['L3', 53, 20, 5.2], ['L4', 73, 12, 6.3], ['LS', 40, 37, 3],
   ['R1', 83, 41, 5.2], ['R2', 101, 35, 4.2], ['R3', 119, 30, 5], ['R4', 138, 30, 4], ['RS', 98, 23, 3],
   ['LT', 22, 67, 5.8], ['RT', 95, 74, 4.8],
 ];
-const TONES = { good: '#3ff0a5', close: '#ffc14d', bad: '#ff5b6e' }, NO_TONE = 'rgba(214,190,205,.45)';
 const BOTTOM_LINE = 18;   // staff step of G2
 const MIDDLE_LINE = 22;   // D3: stems flip here
 const SIGNATURES = {
@@ -118,6 +135,9 @@ export class StaffView {
     return g;
   }
 
+  /** Where a run's label goes: over the staff, and over its notes if they are higher. */
+  overRun(song, run, last) { return Math.max(28.2, ...song.notes.slice(run.from, last + 1).map(n => n.pos + 2)); }
+
   place(song, treble) {
     if (this.placed === song && this.treble === treble) return;
     Object.assign(this, { placed: song, treble, clef: clefFor(song, treble) });
@@ -186,7 +206,7 @@ export class StaffView {
     light.addColorStop(1, CLEAR);
     ctx.fillStyle = light; ctx.fillRect(0, 0, w, h);
     if (combo >= 1) {
-      ctx.textAlign = 'center'; ctx.fillStyle = combo >= 50 ? COLORS.run : combo >= 25 ? '#b9a2ff' : ACCENT;
+      ctx.textAlign = 'center'; ctx.fillStyle = combo >= 50 ? COLORS.run : combo >= 25 ? HOT : ACCENT;
       ctx.globalAlpha = 0.16 + 0.12 * heat;
       const cx = Math.max(w * 0.66, playX + 9 * g), pop = 1 + (calm ? 0 : 0.06 * beatGlow);
       ctx.font = `800 ${g * 7 * pop}px Figtree, system-ui, sans-serif`; ctx.fillText(combo, cx, h / 2 + g * 2);
@@ -207,7 +227,7 @@ export class StaffView {
 
     // Playhead, stopping above the large ocarina tab
     const lineEnd = hints === 'tabs' ? this.tabTop + 5 * g : h;
-    ctx.fillStyle = `rgba(255,171,74,${(0.12 + 0.16 * beatGlow).toFixed(3)})`; ctx.fillRect(playX - g * 0.75, 0, g * 1.5, lineEnd);
+    ctx.fillStyle = `rgba(${HEAD},${(0.12 + 0.16 * beatGlow).toFixed(3)})`; ctx.fillRect(playX - g * 0.75, 0, g * 1.5, lineEnd);
     ctx.fillStyle = ACCENT; ctx.fillRect(playX - 1, 0, 2, lineEnd);
 
     const visible = n => X(n.beat + n.beats) > -2 * g && X(n.beat) < w + 2 * g;
@@ -218,11 +238,11 @@ export class StaffView {
       const a = song.notes[run.from], b = song.notes[end], x0 = X(a.beat) - g, x1 = X(b.beat + b.beats) - g * 0.4;
       if (x1 < 0 || x0 > w) continue;
       const missed = results.slice(run.from, end + 1).some(r => r.keeps === false);
-      ctx.fillStyle = missed ? 'rgba(160,130,145,.10)' : 'rgba(255,123,213,.16)';
+      ctx.fillStyle = missed ? 'rgba(140,149,184,.12)' : RUN_FILL;
       ctx.fillRect(x0, Y(27.4), x1 - x0, 5.4 * g);
-      ctx.textAlign = 'left'; ctx.fillStyle = missed ? '#a08291' : COLORS.run;
+      ctx.textAlign = 'left'; ctx.fillStyle = missed ? FADED : COLORS.run;
       ctx.font = `800 ${g * 1.05}px Figtree, system-ui, sans-serif`;
-      ctx.fillText(`RUN ×${run.length}`, x0 + g * 0.4, Y(27.4) - g * 0.4);
+      ctx.fillText(`RUN ×${run.length}`, x0 + g * 0.4, Y(this.overRun(song, run, end)));
     }
 
     // Length bars behind the notes
@@ -252,7 +272,7 @@ export class StaffView {
         const x = X(n.beat), size = g * Math.min(fits(i), i ? 2 * gap(i - 1) - 0.5 - fits(i - 1) : 99);   // never touching a neighbour
         if (x < -4 * g || x > w + 4 * g) return;
         ctx.globalAlpha = n.beat + n.beats <= now ? 0.5 : 1;   // already played
-        this.ocarina(n.midi, x - size / 2, top, size, n === current ? ACCENT : '#e6cfd6');
+        this.ocarina(n.midi, x - size / 2, top, size, n === current ? ACCENT : SOFT);
         ctx.fillStyle = INK; ctx.font = `700 ${Math.max(11, g)}px Figtree, system-ui, sans-serif`;
         ctx.fillText(n.name.slice(0, -1), x, top + 4.6 * g);
       });
@@ -355,7 +375,7 @@ export class StaffView {
 
       if (k === line) {
         const y = this.bottom - (p.up - 0.4) * g, tall = Math.min(rowHeight, p.tall * g) - 0.4 * g;
-        ctx.fillStyle = `rgba(255,171,74,${(0.12 + 0.16 * beatGlow).toFixed(3)})`; ctx.fillRect(playX - g * 0.75, y, g * 1.5, tall);
+        ctx.fillStyle = `rgba(${HEAD},${(0.12 + 0.16 * beatGlow).toFixed(3)})`; ctx.fillRect(playX - g * 0.75, y, g * 1.5, tall);
         ctx.fillStyle = ACCENT; ctx.fillRect(playX - 1, y, 2, tall);
       }
 
@@ -363,12 +383,12 @@ export class StaffView {
         const a = song.notes[run.from].beat, b = song.notes[last].beat + song.notes[last].beats;
         if (b <= start + 1e-6 || a >= end - 1e-6) continue;
         const missed = results.slice(run.from, last + 1).some(r => r.keeps === false), x0 = X(Math.max(a, start)) - g;
-        ctx.fillStyle = missed ? 'rgba(160,130,145,.10)' : 'rgba(255,123,213,.16)';
+        ctx.fillStyle = missed ? 'rgba(140,149,184,.12)' : RUN_FILL;
         ctx.fillRect(x0, Y(27.4), X(Math.min(b, end)) - g * 1.2 - x0, 5.4 * g);
         if (!within(a)) continue;   // named where it starts
-        ctx.textAlign = 'left'; ctx.fillStyle = missed ? '#a08291' : COLORS.run;
+        ctx.textAlign = 'left'; ctx.fillStyle = missed ? FADED : COLORS.run;
         ctx.font = `800 ${g * 1.05}px Figtree, system-ui, sans-serif`;
-        ctx.fillText(`RUN ×${run.length}`, x0 + g * 0.4, Y(27.4) - g * 0.4);
+        ctx.fillText(`RUN ×${run.length}`, x0 + g * 0.4, Y(this.overRun(song, run, last)));
       }
 
       for (const r of song.rests) if (within(r.beat)) this.rest(X(r.beat), r.beats);
@@ -393,7 +413,7 @@ export class StaffView {
           if (!within(n.beat)) return;
           const size = g * Math.min(fits(i), i ? 2 * gap(i - 1) - 0.5 - fits(i - 1) : 99);
           ctx.globalAlpha = n.beat + n.beats <= now ? 0.5 : 1;
-          this.ocarina(n.midi, X(n.beat) - size / 2, y, size, n === current ? ACCENT : '#e6cfd6');
+          this.ocarina(n.midi, X(n.beat) - size / 2, y, size, n === current ? ACCENT : SOFT);
           ctx.textAlign = 'center'; ctx.fillStyle = INK; ctx.font = `700 ${Math.max(11, g)}px Figtree, system-ui, sans-serif`;
           ctx.fillText(n.name.slice(0, -1), X(n.beat), y + 4.6 * g);
         });
@@ -554,7 +574,7 @@ export class StaffView {
       ctx.fillText(n.word, x, this.bottom + g * this.hintAt);
     }
     if (hints === 'names' || (hints === 'fingers' && n.fingering)) {
-      ctx.textAlign = 'center'; ctx.fillStyle = '#d3aebb';
+      ctx.textAlign = 'center'; ctx.fillStyle = SOFT;
       ctx.font = `600 ${Math.max(11, g * 0.95)}px Figtree, system-ui, sans-serif`;
       ctx.fillText(hints === 'names' ? n.name.slice(0, -1) : `${n.fingering.string}${n.fingering.finger} ${n.fingering.position}`.trim(), x, this.bottom + g * (this.hintAt + (n.word !== undefined ? 1.6 : 0)));
     }

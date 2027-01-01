@@ -78,14 +78,14 @@ const RAW = [
   borrow(VOCALS, 'v-jingle', {}),
   borrow(VOCALS, 'v-amazing', { by: 'Traditional' }),
   {
-    id: 'o-scarborough', style: 'waltz', title: 'Scarborough Fair', by: 'Traditional', level: 3, bpm: 116, beatsPerBar: 3, sharps: 0,
+    id: 'o-scarborough', style: 'waltz', title: 'Scarborough Fair', by: 'Traditional', level: 5, bpm: 116, beatsPerBar: 3, sharps: 0,
     chords: `Dm | Dm | C | Dm | Dm | Dm | Dm | Dm | Dm | Dm | F | F | C | Dm | C | C | Dm`,
     phrases: '1 5+1 9+2 14',
     text: `D5:2 D5 | A5:2 A5 | E5:1.5 F5:.5 E5 | D5:3 | R A5 C6 | D6:2 C6 | A5 B5 G5 | A5:3 | R:2 D6 |
            D6:2 D6 | C6:2 A5 | A5 G5 F5 | E5 C5:2 | D5:2 A5 | G5:2 F5 | E5 D5 C5 | D5:3`,
   },
   {
-    id: 'o-sailor', style: 'pulse', title: 'Drunken Sailor', by: 'Sea shanty', level: 3, bpm: 132, beatsPerBar: 4, sharps: 0,
+    id: 'o-sailor', style: 'pulse', title: 'Drunken Sailor', by: 'Sea shanty', level: 5, bpm: 132, beatsPerBar: 4, sharps: 0,
     chords: `Dm | Dm | C | C | Dm | Dm | C | Dm | Dm | Dm | C | C | Dm | Dm | C | Dm`,
     phrases: '1 5 9 13',
     text: `A5 A5:.5 A5:.5 A5 A5:.5 A5:.5 | A5 D5 F5 A5 | G5 G5:.5 G5:.5 G5 G5:.5 G5:.5 | G5 C5 E5 G5 |
@@ -94,7 +94,7 @@ const RAW = [
            A5:2 A5:1.5 A5:.5 | A5 B5 C6 D6 | C6 A5 G5 E5 | D5:2 D5:2`,
   },
   {
-    id: 'o-greensleeves', style: 'waltz', title: 'Greensleeves', by: 'Traditional', level: 4, bpm: 126, beatsPerBar: 3, sharps: -1, minor: true,
+    id: 'o-greensleeves', style: 'waltz', title: 'Greensleeves', by: 'Traditional', level: 6, bpm: 126, beatsPerBar: 3, sharps: -1, minor: true,
     chords: `Dm | Dm | Dm | C | C | Dm | Dm | A | A | Dm | Dm | C | C | Dm | A | Dm | Dm |
              F | F | C | C | Dm | Dm | A | A | F | F | C | C | Dm | A | Dm | Dm`,
     phrases: '1 6 9+2 14 18 22 26 30',
@@ -104,7 +104,7 @@ const RAW = [
            C6:3 | C6:1.5 B5:.5 A5 | G5:2 E5 | C5:1.5 D5:.5 E5 | F5:1.5 E5:.5 D5 | C#5:1.5 B4:.5 C#5 | D5:3 | D5:3`,
   },
   {
-    id: 'o-epona', style: 'waltz', title: "Epona's Song", by: 'Koji Kondo', level: 3, bpm: 110, beatsPerBar: 3, sharps: 2,
+    id: 'o-epona', style: 'waltz', title: "Epona's Song", by: 'Koji Kondo', level: 4, bpm: 110, beatsPerBar: 3, sharps: 2,
     chords: `${EPONA.chords} | Bb | C7 | F | Dm | Gm | Bb | Em7b5 | A7 | ${EPONA.chords}`,
     phrases: '1 5 9 13 17 21 25 29 33 37',
     text: `${EPONA.text} |
@@ -112,7 +112,7 @@ const RAW = [
            ${EPONA.text}`,
   },
   {
-    id: 'o-lullaby', style: 'waltz', title: "Zelda's Lullaby", by: 'Koji Kondo', level: 3, bpm: 108, beatsPerBar: 3, sharps: -2,
+    id: 'o-lullaby', style: 'waltz', title: "Zelda's Lullaby", by: 'Koji Kondo', level: 5, bpm: 108, beatsPerBar: 3, sharps: -2,
     chords: `Bb | F | Bb | F | Bb | F | Bb | F | Bb | F | Bb | F | Bb | F | Bb | Bb | Bb | Eb | Cm | Gm | Bb | Eb | Cm | Bb`,
     phrases: '1 5 9 13 17 21',
     text: `D5:2 F5 | C5:2 Bb4:.5 C5:.5 | D5:2 F5 | C5:3 | D5:2 F5 | C6:2 Bb5 | F5:2 Eb5:.5 D5:.5 | C5:3 |
@@ -121,7 +121,7 @@ const RAW = [
            F6:2 Eb6:.5 D6:.5 | Eb6:.5 D6:.5 Bb5:2 | Eb6:3 | Bb5:3`,
   },
   {
-    id: 'o-lostwoods', style: 'pulse', title: 'Lost Woods', by: 'Koji Kondo', level: 4, bpm: 138, beatsPerBar: 4, sharps: 0,
+    id: 'o-lostwoods', style: 'pulse', title: 'Lost Woods', by: 'Koji Kondo', level: 7, bpm: 138, beatsPerBar: 4, sharps: 0,
     chords: `F | F:2 G:2 | Em | C | F | F:2 G:2 | C | C |
              Dm:2 G:2 | Am | Dm:2 G:2 | C | Dm:2 G:2 | Am | Dm:2 G7:2 | G | G:1 C:3`,
     phrases: '1 5 9 13 15',
@@ -132,7 +132,7 @@ const RAW = [
            D5:.5 C5:.5 F5:.5 E5:.5 G5:.5 F5:.5 A5:.5 G5:.5 | B5:.5 A5:.5 C6:.5 B5:.5 D6:.5 C6:.5 E6:.5 F6:.5 | D6 E6:3`,
   },
   {
-    id: 'o-kokiri', style: 'forest', title: 'Kokiri Forest', by: 'Koji Kondo', level: 4, bpm: 145, beatsPerBar: 4, sharps: -1, minor: 'mixolydian',
+    id: 'o-kokiri', style: 'forest', title: 'Kokiri Forest', by: 'Koji Kondo', level: 8, bpm: 145, beatsPerBar: 4, sharps: -1, minor: 'mixolydian',
     chords: `C Bb | C Bb | C Bb | C Bb | C Bb | C Bb | C Bb | C Bb |
              F G | F G | F G | Ab Bb | F G | F G | F G | Ab Bb | C Bb | C Bb |
              C Bb | C Bb | C Bb | C Bb | C Bb | C Bb | C Bb | C Bb`,

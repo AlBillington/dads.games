@@ -195,7 +195,7 @@ function quickChecks() {
   const book = SONGS.filter(s => s.suzuki).sort((a, b) => a.suzuki - b.suzuki), may = SONGS.find(s => s.id === 'maytime');
   check('Suzuki book 2: all 13 pieces, in order', book.map(s => s.suzuki).join() === '1,2,3,4,5,6,7,8,9,10,11,12,13' && new Set(SONGS.map(s => s.id)).size === SONGS.length, book.map(s => s.title).join(', '));
   const m1 = SONGS.find(s => s.id === 'minuet1'), hints = s => s.notes.map(n => `${n.fingering.string}${n.fingering.finger}${n.fingering.position}`).join(' ');
-  check('Minuet 1: second position is marked, and dropped in other keys', m1.sharps === 0 && hints(m1).includes('A4 A2 A1 A0 D4 A4II A2II A1II A1 A0') && !hints(m1).includes('IV') && !/\dII/.test(hints(arrange(m1, 1, false)) + hints(arrange(m1, null, true))), hints(m1).split(' ').filter(h => h.endsWith('II') || h.endsWith('IV')).join(' '));
+  check('Minuet 1: second position is marked, and dropped in other keys', m1.sharps === 0 && hints(m1).includes('A4 A2 A1 A0 D4 A4II A1II A1 A0 D4') && !hints(m1).includes('IV') && !/\dII/.test(hints(arrange(m1, 1, false)) + hints(arrange(m1, null, true))), hints(m1).split(' ').filter(h => h.endsWith('II') || h.endsWith('IV')).join(' '));
   check('6/8 is beamed in dotted beats', may.dotted && may.beams.some(b => b.length === 3) && may.beams.every(b => b.every(n => Math.floor(n.beat / 1.5) === Math.floor(b[0].beat / 1.5))));
 
   for (const sr of [44100, 48000]) for (const { label, shift, maxFreq } of Object.values(KINDS)) {
@@ -259,13 +259,15 @@ function quickChecks() {
     const song = arrange(base, sharps, false), chords = chordsOf(song);
     let at = 0;
     for (const c of chords) { if (c.beat !== at) bad.push(`${song.title} gap at ${at}`); at += c.beats; }
-    if (at !== song.totalBeats || !song.bars.every(b => b === at || chords.some(c => c.beat === b))) bad.push(`${song.title} length`);
+    const own = (song.piano || song.score) && !chords.length;   // a written part needs no chords
+    if (own) at = song.totalBeats;
+    if (at !== song.totalBeats || !own && !song.bars.every(b => b === at || chords.some(c => c.beat === b))) bad.push(`${song.title} length`);
     // Tune notes that land with a chord should belong to it; count the clashes.
     const landing = chords.flatMap(c => song.notes.filter(n => n.beat === c.beat).map(n => n.midi % 12 === c.bass || c.tones.includes(n.midi % 12)));
     const clash = landing.filter(x => !x).length / landing.length;
     const written = { 'o-kokiri': 2, 'o-epona': 15 }[base.id];   // clashes that are in the printed score
-    if (written ? landing.filter(x => !x).length !== written : base.id !== 'sight' ? clash > 0 : clash > 0.25) bad.push(`${song.title} ${sharps} clash ${pct(clash)}`);
-    if (pianoPart(song).some(n => !(n.midi >= (song.piano ? 22 : 36) && n.midi <= (song.piano ? 96 : 68) && n.beats > 0 && n.beat + n.beats <= at))) bad.push(`${song.title} piano range`);
+    if (written ? landing.filter(x => !x).length !== written : own ? false : base.id !== 'sight' ? clash > 0 : clash > 0.25) bad.push(`${song.title} ${sharps} clash ${pct(clash)}`);
+    if (pianoPart(song).some(n => !(n.midi >= (song.piano || song.score ? 22 : 36) && n.midi <= (song.piano || song.score ? 96 : 68) && n.beats > 0 && n.beat + n.beats <= at))) bad.push(`${song.title} piano range`);
   }
   check('piano fits every bar, key and tune', !bad.length, [...new Set(bad)].slice(0, 6).join('; '));
   bad = VOCALS.filter(s => KEYS.some(k => arrangeVocal(s, k.sharps).notes.map(n => n.word).join() !== s.notes.map(n => n.word).join()) || s.notes.some(n => n.word === undefined) || !s.notes[0].word);
@@ -332,7 +334,7 @@ function quickChecks() {
   for (const [speed, points, accuracy, letter] of [['slow', 900, 90, 'A'], ['slow', 700, 95, 'AA'], ['full', 300, 88, 'F'], ['slow', 1000, 50, 'C']]) {
     const r = addRun(kept, 'a', speed, { points, accuracy, letter }); kept = r.scores; wins.push(r.record);
   }
-  check('high scores: best of each, separate speeds, failed runs keep points', JSON.stringify(kept) === JSON.stringify({ a: { slow: { points: 1000, accuracy: 95, letter: 'AA' }, full: { points: 300, accuracy: 0, letter: 'F' } } }) && String(wins) === 'true,false,true,true', JSON.stringify(kept));
+  check('high scores: best of each, separate speeds, failed runs are not saved', JSON.stringify(kept) === JSON.stringify({ a: { slow: { points: 1000, accuracy: 95, letter: 'AA' } } }) && String(wins) === 'true,false,false,true', JSON.stringify(kept));
   const moved = fromOldBests({ a: 85, 'a:-3:8va': 93, 'a:x2': 70, 'v-row:2:x4': 60, quick: 50 }, { quick: 200 }, [song80, { id: 'quick', bpm: 200 }]);
   check('old bests are carried over', moved.a.slow.accuracy === 93 && moved['a:x2'].slow.letter === 'B' && moved['v-row:x4'].slow.accuracy === 60 && moved.quick.full.accuracy === 50 && Object.keys(moved).length === 4, JSON.stringify(moved));
   const sharpened = SONGS.find(s => s.id === 'minuet2').notes.findIndex(n => n.name === 'G♯3');

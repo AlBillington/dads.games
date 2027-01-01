@@ -47,8 +47,42 @@ function writtenPart(song) {
   return out.sort((a, b) => a.beat - b.beat);
 }
 
+/** A full orchestral score: `score` lists each player's line as { on, gain, keys, line }, in the notation aria.js
+ *  explains. Returns [{ beat, beats, midi, vel, on }]. With `keys`, a pianist plays the strings' notes instead. */
+export function scorePart(song, keys = false) {
+  const shift = ((song.semis + 6) % 12 + 12) % 12 - 6, out = [], struck = new Set();
+  for (const part of song.score) {
+    if (keys && !part.keys) continue;
+    const last = new Map();
+    let loud = 0.6;
+    part.line.split('|').forEach((bar, b) => {
+      let beat = song.bars[b];
+      for (const token of bar.trim().split(/\s+/)) {
+        if (token in LOUDNESS) { loud = LOUDNESS[token]; continue; }
+        const m = /^(>?)(R|[A-G][#b]?\d(?:\+[A-G][#b]?\d)*)(?::([\d.]+)(?:\/(\d))?)?(?:x(\d+))?$/.exec(token);
+        if (!m) throw new Error(`Bad note "${token}" in ${song.title}`);
+        const beats = m[3] ? Number(m[3]) / Number(m[4] || 1) : 1, names = m[2] === 'R' ? [] : m[2].split('+');
+        for (let i = 0; i < Number(m[5] || 1); i++, beat += beats) for (const name of names) {
+          const midi = 12 * (Number(name.at(-1)) + 1) + ROOTS[name[0]] + (name[1] === '#' ? 1 : name[1] === 'b' ? -1 : 0) + shift;
+          const vel = Math.min(0.9, loud + (m[1] ? 0.16 : 0)), before = last.get(midi);
+          if (!keys) { out.push({ beat, beats, midi, vel: vel * part.gain, on: part.on }); continue; }
+          // Hands can't repeat a note as fast as a bow, so two sixteenths become one eighth, and a shared note is struck once.
+          if (beats < 0.3 && before && before.beats < 0.3 && Math.abs(before.beat + before.beats - beat) < 1e-6) { before.beats += beats; continue; }
+          if (struck.has(`${beat} ${midi}`)) continue;
+          struck.add(`${beat} ${midi}`);
+          const note = { beat, beats, midi, vel };
+          last.set(midi, note); out.push(note);
+        }
+      }
+    });
+  }
+  return out.sort((a, b) => a.beat - b.beat);
+}
+const LOUDNESS = { p: 0.4, mf: 0.52, f: 0.68 };
+
 /** The whole part: [{ beat, beats, midi, vel }] in time order. */
 export function pianoPart(song) {
+  if (song.score) return scorePart(song, true);
   if (song.piano) return writtenPart(song);
   const out = [];
   for (const c of chordsOf(song)) {

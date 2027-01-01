@@ -7,13 +7,14 @@ const LETTERS = ['F', 'D', 'C', 'B', 'A', 'A+', 'AA', 'AAA', 'A++'];
 
 /**
  * Add a finished run to the high scores. Points, accuracy and grade each keep their own best.
- * A failed run still counts its points, but not the accuracy of the part that was played.
+ * A failed run (F) changes nothing.
  */
 export function addRun(scores, key, speed, { points, accuracy, letter }) {
-  const old = scores[key]?.[speed], failed = letter === 'F';
+  const old = scores[key]?.[speed];
+  if (letter === 'F') return { scores, record: false, entry: old };
   const entry = {
     points: Math.max(points, old?.points ?? 0),
-    accuracy: Math.max(failed ? 0 : accuracy, old?.accuracy ?? 0),
+    accuracy: Math.max(accuracy, old?.accuracy ?? 0),
     letter: old && LETTERS.indexOf(old.letter) > LETTERS.indexOf(letter) ? old.letter : letter,
   };
   return { scores: { ...scores, [key]: { ...scores[key], [speed]: entry } }, record: points > (old?.points ?? 0), entry };
@@ -31,6 +32,9 @@ export function fromOldBests(best, tempos, songs) {
   }
   return scores;
 }
+
+/** Failed runs used to be saved. Leave out the speeds that have only ever been failed. */
+export const dropFails = scores => Object.fromEntries(Object.entries(scores).map(([key, speeds]) => [key, Object.fromEntries(Object.entries(speeds).filter(([, s]) => s.letter !== 'F'))]));
 
 /** There used to be a Moderate speed. It was faster than Slow, so its scores count there. */
 export function dropModerate(scores) {

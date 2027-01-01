@@ -69,7 +69,7 @@ const RAW = [
   {
     id: 'dscale', style: 'block',
     chords: `D A7 D G | D G A7 D | D A7 G D | G D A7 D | D A7 D G | D G A7 D | D | D`,
-    title: 'D major scale', by: 'Warm-up', level: 1, bpm: 72, beatsPerBar: 4, sharps: 2,
+    title: 'D major scale', by: 'Warm-up', level: 2, bpm: 72, beatsPerBar: 4, sharps: 2,
     phrases: '1 3 5 7',
     text: `D3 E3 F#3 G3 | A3 B3 C#4 D4 | D4 C#4 B3 A3 | G3 F#3 E3 D3 |
            D3:.5 D3:.5 E3 F#3:.5 F#3:.5 G3 | A3:.5 A3:.5 B3 C#4:.5 C#4:.5 D4 | D4 A3 F#3 A3 | D3:4`,
@@ -77,7 +77,7 @@ const RAW = [
   {
     id: 'twinkle', style: 'broken',
     chords: `D | G D | G D | A7 D | D A7 | D A7 | D A7 | D A7 | D | G D | G D | A7 D`,
-    title: 'Twinkle, Twinkle', by: 'Traditional', level: 1, bpm: 84, beatsPerBar: 4, sharps: 2,
+    title: 'Twinkle, Twinkle', by: 'Traditional', level: 2, bpm: 84, beatsPerBar: 4, sharps: 2,
     phrases: '1 5 9',
     text: `D3 D3 A3 A3 | B3 B3 A3:2 | G3 G3 F#3 F#3 | E3 E3 D3:2 |
            A3 A3 G3 G3 | F#3 F#3 E3:2 | A3 A3 G3 G3 | F#3 F#3 E3:2 |
@@ -86,7 +86,7 @@ const RAW = [
   {
     id: 'frere', style: 'pulse',
     chords: `G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2`,
-    title: 'Frère Jacques', by: 'Traditional', level: 2, bpm: 88, beatsPerBar: 4, sharps: 1,
+    title: 'Frère Jacques', by: 'Traditional', level: 3, bpm: 88, beatsPerBar: 4, sharps: 1,
     phrases: '1 3 5 7',
     text: `G2 A2 B2 G2 | G2 A2 B2 G2 | B2 C3 D3:2 | B2 C3 D3:2 |
            D3:.5 E3:.5 D3:.5 C3:.5 B2 G2 | D3:.5 E3:.5 D3:.5 C3:.5 B2 G2 | G2 D2 G2:2 | G2 D2 G2:2`,
@@ -94,7 +94,7 @@ const RAW = [
   {
     id: 'ode', style: 'pulse',
     chords: `D A7 | D A7 D A7 | D:2 A7:1 D:1 | D A7 | D A7 | D A7 D A7 | D:2 A7:1 D:1 | A7 D | A7 D | A7 D | A7:2 D:1 A7:1 | Bm:1 E7:1 A:2 | D A7 | D A7 D A7 | D:2 A7:1 D:1 | A7 D`,
-    title: 'Ode to Joy', by: 'Beethoven', level: 2, bpm: 92, beatsPerBar: 4, sharps: 2,
+    title: 'Ode to Joy', by: 'Beethoven', level: 3, bpm: 92, beatsPerBar: 4, sharps: 2,
     phrases: '1 5 9 13',
     text: `F#3 F#3 G3 A3 | A3 G3 F#3 E3 | D3 D3 E3 F#3 | F#3:1.5 E3:.5 E3:2 |
            F#3 F#3 G3 A3 | A3 G3 F#3 E3 | D3 D3 E3 F#3 | E3:1.5 D3:.5 D3:2 |
@@ -104,7 +104,7 @@ const RAW = [
   {
     id: 'jingle', style: 'pulse',
     chords: `D | D | D | D | G | G:1 D:3 | D:1 E7:3 | A7 | D | D | D | D | G | G:1 D:3 | A7 | D`,
-    title: 'Jingle Bells', by: 'Pierpont', level: 2, bpm: 104, beatsPerBar: 4, sharps: 2,
+    title: 'Jingle Bells', by: 'Pierpont', level: 3, bpm: 104, beatsPerBar: 4, sharps: 2,
     phrases: '1 5 9 13',
     text: `F#3 F#3 F#3:2 | F#3 F#3 F#3:2 | F#3 A3 D3:1.5 E3:.5 | F#3:4 |
            G3 G3 G3:1.5 G3:.5 | G3 F#3 F#3 F#3:.5 F#3:.5 | F#3 E3 E3 F#3 | E3:2 A3:2 |
@@ -116,7 +116,7 @@ const RAW = [
     id: 'minuet', suzuki: 4, style: 'waltz',
     chords: `G | G | C | G | Am | G | D7 | D | G | G | C | G | Am | G | D7 | G | G | D | Em | A7 | A7 | A7 | D:2 A7:1 | D |
              G | C | G | D7 | D7 | D7 | G:2 D7:1 | G`,
-    title: 'Minuet 3 in G', by: 'Petzold (attr. Bach)', level: 3, bpm: 92, beatsPerBar: 3, sharps: 1,
+    title: 'Minuet 3 in G', by: 'Petzold (attr. Bach)', level: 5, bpm: 92, beatsPerBar: 3, sharps: 1,
     phrases: '1 5 9 13 17 21 25 29',
     text: `D3 G2:.5 A2:.5 B2:.5 C3:.5 | D3 G2 G2 | E3 C3:.5 D3:.5 E3:.5 F#3:.5 | G3 G2 G2 | C3 D3:.5 C3:.5 B2:.5 A2:.5 |
            B2 C3:.5 B2:.5 A2:.5 G2:.5 | F#2 G2:.5 A2:.5 B2:.5 G2:.5 | A2:3 | D3 G2:.5 A2:.5 B2:.5 C3:.5 | D3 G2 G2 |
@@ -139,7 +139,7 @@ const RAW = [
   {
     id: 'cancan', style: 'pulse',
     chords: `D | A7 | D | D | A7 | A7 | D | A7 | D | A7 | D | D | A7 | A7 | D:1 A7:1 | D`,
-    title: 'Can-Can', by: 'Offenbach', level: 3, bpm: 96, beatsPerBar: 2, sharps: 2,
+    title: 'Can-Can', by: 'Offenbach', level: 5, bpm: 96, beatsPerBar: 2, sharps: 2,
     phrases: '1 5 9 13',
     text: `D3:2 | E3:.5 G3:.5 F#3:.5 E3:.5 | A3 A3 | A3:.5 B3:.5 F#3:.5 G3:.5 | E3 E3 |
            E3:.5 G3:.5 F#3:.5 E3:.5 | D3:.5 D4:.5 C#4:.5 B3:.5 | A3:.5 G3:.5 F#3:.5 E3:.5 |
@@ -152,7 +152,7 @@ const RAW = [
     chords: `C | C | C | C | F | C/E | G7 | G | C | C | C | C | F | C/E | Dm:1 G7:2 | C |
              Am | Am | Am | E7 | Am | E7 | E7 | Am | C/E | F | Dm | G | G7/B | C | G7/B | G |
              C | C | C | C | F | C/E | Dm:1 G7:2 | C`,
-    title: 'Minuet 2 in C', by: 'attr. J. S. Bach', level: 3, bpm: 92, beatsPerBar: 3, sharps: 0,
+    title: 'Minuet 2 in C', by: 'attr. J. S. Bach', level: 5, bpm: 92, beatsPerBar: 3, sharps: 0,
     phrases: '1 5 9 13 17 21 25 29 33 37',
     text: `C3:.5 E3:.5 G3:.5 C4:.5 D3:.5 B3:.5 | C4 C3 C3 | C3:.5 E3:.5 G3:.5 C4:.5 D3:.5 B3:.5 | C4 C3 C3 |
            A3 A3 A3:.5 C4:.5 | G3 G3 G3:.5 C4:.5 | F3 G3:.5 F3:.5 E3:.5 F3:.5 | D3:3 |
@@ -180,10 +180,208 @@ const RAW = [
   {
     id: 'prelude', style: 'block',
     chords: `G G | C/G C/G | D7/G D7/G | G G | G`,
-    title: 'Cello Suite No. 1, opening', by: 'J. S. Bach', level: 4, bpm: 50, beatsPerBar: 4, sharps: 1,
+    title: 'Cello Suite No. 1, opening', by: 'J. S. Bach', level: 8, bpm: 50, beatsPerBar: 4, sharps: 1,
     phrases: '1 2 3 4',
     text: `${bach('G2', 'D3', 'B3', 'A3')} | ${bach('G2', 'E3', 'C4', 'B3')} |
            ${bach('G2', 'F#3', 'C4', 'B3')} | ${bach('G2', 'G3', 'B3', 'A3')} | G2:4`,
+  },
+  {
+    // The cello part of Mary's song for voice and cello, with a violin taking the voice. The sung one is in vocals.js.
+    id: 'nomine', real: true, title: 'Nomine Dicto (cello part)', by: 'Mary Billington', level: 2, bpm: 160, beatsPerBar: 3, sharps: 1, minor: true,
+    phrases: '1 5 9 13',
+    text: `E3:3 | ~:3 | D3:3 | E3:3 | ~:3 | A2:3 | B2:3 | E2:3 | G2:3 | D3:3 | ~:3 | C3:3 | ~:3 | A2:3 | G2:3 | E2:3`,
+    score: [{ on: 'violin', gain: 1, keys: true, line: `f B4 A4 G4 | F#4 E4:2 | F#4:1.5 E4:.5 F#4 | G4:3 | E4 F#4 G4 | A4:3 | F#4 F#4:.5 E4:.5 B3 | E4 E4:2 |
+           E4:2 D5 | B4 A4:2 | A4:1.5 G4:.5 F#4 | G4 A4:2 | E4:2 E4 | G4 F#4 E4 | D4:1.5 B3:.5 D4 | E4:3` }],
+  },
+  // Christmas carols, all long out of copyright. Each has a real piano part, tune included, credited below.
+  {
+    id: 'godrest', christmas: true, style: 'pulse',
+    title: 'God Rest Ye Merry, Gentlemen', by: 'Traditional English', level: 4, bpm: 112, beatsPerBar: 4, sharps: -1, minor: true,
+    phrases: '1 5+3 9+3 13+2 17+2',
+    text: `R:3 D3 | D3 A3 A3 G3 | F3 E3 D3 C3 | D3 E3 F3 G3 | A3:3 D3 | D3 A3 A3 G3 | F3 E3 D3 C3 | D3 E3 F3 G3 | A3:3 A3 |
+           Bb3 G3 A3 Bb3 | C4 D4 A3 G3 | F3 D3 E3 F3 | G3:2 F3 G3 | A3:2 Bb3 A3 | A3 G3 F3 E3 |
+           D3:2 F3:.5 E3:.5 D3 | G3:2 F3 G3 | A3 Bb3 C4 D4 | A3 G3 F3 E3 | D3:4`,
+    // The four-part setting in "Carols Old and Carols New" (1916), from the public-domain Open Hymnal, moved to D minor.
+    piano: [
+      `R:3 D4 | D4 A4 A4 G4 | F4 E4 D4 C4 | D4 E4 F4 G4 |
+       A4:3 D4 | D4 A4 A4 G4 | F4 E4 D4 C4 | D4 E4 F4 G4 |
+       A4:2 R A4 | Bb4 G4 A4 Bb4 | C5 D5 A4 G4 | F4 D4 E4 F4 |
+       G4:2 F4 G4 | A4:2 Bb4 A4 | A4 G4 F4 E4 | D4:2 F4:.5 E4:.5 D4 |
+       G4:2 F4 G4 | A4 Bb4 C5 D5 | A4 G4 F4 E4 | D4:3 R`,
+      `R:3 D4 | D4 F4 E4 Db4 | D4 C4 Bb3 A3 | D4 Db4 D4 D4 |
+       Db4:3 D4 | D4 F4 E4 Db4 | D4 C4 Bb3 A3 | D4 Db4 D4 D4 |
+       Db4:2 R D4 | D4 C4 C4 F4 | Eb4 D4 C4 Db4 | D4 B3 C4 F4 |
+       E4:2 F4 C4 | C4:2 D4 C4 | F4 E4 D4 Db4 | D4:2 A3:.5 A3:.5 B3 |
+       C4:2 D4 E4 | F4:2 F4 F4 | F4 E4 D4 Db4 | D4:3 R`,
+      `R:3 D3 | F3 D3 E3 A3 | A3 A3 F3 F3 | F3 A3 A3 D3 |
+       E3:3 D3 | F3 D3 E3 A3 | A3 A3 F3 F3 | F3 A3 A3 D3 |
+       E3:2 R Gb3 | G3 G3 F3 F3 | F3 F3 F3 E3 | F3 F3 G3 C4 |
+       C4 Bb3 A3 G3 | F3:2 F3 F3 | C4 Bb3 A3 A3 | F3:2 F3:.5 F3:.5 F3 |
+       E3 G3 C4 Bb3 | A3 F3 C4 Bb3 | C4 Bb3 A3 A3 | F3:3 R`,
+      `R:3 D3 | D3 D3 Db3 A2 | D3 A2 Bb2 F2 | Bb2 A2 D3 Bb2 |
+       A2:3 D3 | D3 D3 Db3 A2 | D3 A2 Bb2 F2 | Bb2 A2 D3 Bb2 |
+       A2:2 R D3 | G3 E3 F3 D3 | A2 Bb2 F2 A2 | D3 D3 C3 A2 |
+       C3:2 D3 E3 | F3:2 Bb2 F3 | F2 G2 A2 A2 | D3:2 D3:.5 D3:.5 D3 |
+       C3 Bb2 A2 G2 | F2 D3 A2 Bb2 | F2 G2 A2 A2 | D3:3 R`,
+    ],
+  },
+  {
+    id: 'hark', christmas: true, style: 'pulse',
+    title: 'Hark! The Herald Angels Sing', by: 'Mendelssohn', level: 5, bpm: 104, beatsPerBar: 4, sharps: -1,
+    phrases: '1 5 9 13 17',
+    text: `C3 F3 F3:1.5 E3:.5 | F3 A3 A3 G3 | C4 C4 C4:1.5 Bb3:.5 | A3 G3 A3:2 |
+           C3 F3 F3:1.5 E3:.5 | F3 A3 A3 G3 | C4 G3 G3:1.5 E3:.5 | E3 D3 C3:2 |
+           C4 C4 C4 F3 | Bb3 A3 A3 G3 | C4 C4 C4 F3 | Bb3 A3 A3 G3 |
+           D4 D4 D4 C4 | Bb3 A3 Bb3:2 | G3 A3:.5 Bb3:.5 C4:1.5 F3:.5 | F3 G3 A3:2 |
+           D4:1.5 D4:.5 D4 C4 | Bb3 A3 Bb3:2 | G3 A3:.5 Bb3:.5 C4:1.5 F3:.5 | F3 G3 F3:2`,
+    // W. H. Cummings's 1857 setting, from the public-domain Open Hymnal.
+    piano: [
+      `C4 F4 F4:1.5 E4:.5 | F4 A4 A4 G4 | C5 C5 C5:1.5 Bb4:.5 | A4 G4 A4:2 |
+       C4 F4 F4:1.5 E4:.5 | F4 A4 A4 G4 | C5 G4 G4:1.5 E4:.5 | E4 D4 C4:2 |
+       C5 C5 C5 F4 | Bb4 A4 A4 G4 | C5 C5 C5 F4 | Bb4 A4 A4 G4 |
+       D5 D5 D5 C5 | Bb4 A4 Bb4:2 | G4 A4:.5 Bb4:.5 C5:1.5 F4:.5 | F4 G4 A4:2 |
+       D5:1.5 D5:.5 D5 C5 | Bb4 A4 Bb4:2 | G4 A4:.5 Bb4:.5 C5:1.5 F4:.5 | F4 G4 F4:2`,
+      `C4 C4 C4:1.5 C4:.5 | C4 F4 F4 E4 | F4 E4 D4 G4 | F4 E4 F4:2 |
+       C4 C4 C4:1.5 C4:.5 | A3 F4 F4:2 | E4 D4 E4:1.5 C4:.5 | C4 B3 C4:2 |
+       C4 C4 C4 F4 | G4 F4 F4 E4 | C4 C4 C4 F4 | G4 F4 F4 E4 |
+       Bb4 Bb4 Bb4 A4 | G4 Gb4 G4:2 | E4 E4 F4:1.5 C4:.5 | C4 E4 F4:2 |
+       Bb4 Bb4 Bb4 A4 | G4 Gb4 G4:2 | C4 E4 F4:1.5 F4:.5 | C4 C4 C4:2`,
+      `A3 A3 A3:1.5 G3:.5 | F3 C4 C4:2 | C4 C4 D4 D4 | C4 C4 C4:2 |
+       A3 A3 A3:1.5 G3:.5 | F3 C4 D4:2 | C4 D4 C4:1.5 G3:.5 | A3 F3 E3:2 |
+       C4 C4 C4 C4 | C4 C4 C4:2 | C4 C4 C4 C4 | C4 C4 C4:2 |
+       D4 D4 D4 D4 | D4 D4 D4:2 | C4 C4 C4:1.5 A3:.5 | A3 C4 C4:2 |
+       D4 D4 D4 C4 | Bb3 A3 Bb3:2 | C4 C4 C4:1.5 A3:.5 | A3 Bb3 A3:2`,
+      `F3 F3 F3 C3 | A2 F2 C3:2 | A2 A2 Bb2 Bb2 | C3 C3 F3:2 |
+       F3 F3 F3 C3 | D3 C3 B2:1.5 G2:.5 | A2 B2 C3 E3 | F3 G2 C3:2 |
+       C4 C4 C4 A3 | E3 F3 C3:2 | C4 C4 C4 A3 | E3 F3 C3:2 |
+       Bb2 Bb2 Bb2 Bb2 | Bb2 D3 G3:2 | Bb3 Bb3 A3 F3 | C3 C3 F3:2 |
+       Bb3 Bb3 Bb3 A3 | G3 Gb3 G3 F3 | E3 Bb3 A3 F3 | C3 C3 F3:2`,
+    ],
+  },
+  {
+    id: 'angels', christmas: true, style: 'pulse',
+    title: 'Angels We Have Heard on High', by: 'Traditional French', level: 5, bpm: 104, beatsPerBar: 4, sharps: -1,
+    phrases: '1 5 9 15',
+    text: `A3 A3 A3 C4 | C4:1.5 Bb3:.5 A3:2 | A3 G3 A3 C4 | A3:1.5 G3:.5 F3:2 |
+           A3 A3 A3 C4 | C4:1.5 Bb3:.5 A3:2 | A3 G3 A3 C4 | A3:1.5 G3:.5 F3:2 |
+           C4:2 D4:.5 C4:.5 Bb3:.5 A3:.5 | Bb3:2 C4:.5 Bb3:.5 A3:.5 G3:.5 | A3:2 Bb3:.5 A3:.5 G3:.5 F3:.5 |
+           G3:1.5 C3:.5 C3:2 | F3 G3 A3 Bb3 | A3:2 G3:2 |
+           C4:2 D4:.5 C4:.5 Bb3:.5 A3:.5 | Bb3:2 C4:.5 Bb3:.5 A3:.5 G3:.5 | A3:2 Bb3:.5 A3:.5 G3:.5 F3:.5 |
+           G3:1.5 C3:.5 C3:2 | F3 G3 A3 Bb3 | A3:2 G3:2 | F3:4`,
+    // Edward S. Barnes's setting (before 1916), from the public-domain Open Hymnal.
+    piano: [
+      `A4 A4 A4 C5 | C5:1.5 Bb4:.5 A4:2 | A4 G4 A4 C5 | A4:1.5 G4:.5 F4:2 |
+       A4 A4 A4 C5 | C5:1.5 Bb4:.5 A4:2 | A4 G4 A4 C5 | A4:1.5 G4:.5 F4:2 |
+       C5:2 D5:.5 C5:.5 Bb4:.5 A4:.5 | Bb4:2 C5:.5 Bb4:.5 A4:.5 G4:.5 | A4:2 Bb4:.5 A4:.5 G4:.5 F4:.5 | G4:1.5 C4:.5 C4:2 |
+       F4 G4 A4 Bb4 | A4:2 G4 R | C5:2 D5:.5 C5:.5 Bb4:.5 A4:.5 | Bb4:2 C5:.5 Bb4:.5 A4:.5 G4:.5 |
+       A4:2 Bb4:.5 A4:.5 G4:.5 F4:.5 | G4:1.5 C4:.5 C4:2 | F4 G4 A4 Bb4 | A4:2 G4:2 |
+       F4:4`,
+      `F4 F4 E4 E4 | G4 E4 F4:2 | F4 E4 F4 F4 | F4 E4 F4:2 |
+       F4 F4 E4 E4 | G4 E4 F4:2 | F4 E4 F4 F4 | F4 E4 F4:2 |
+       F4 A4:.5 G4:.5 F4:2 | F4 G4:.5 F4:.5 E4:2 | E4 F4:.5 E4:.5 D4:2 | C4:1.5 C4:.5 C4:2 |
+       C4 E4 F4 F4 | F4:2 E4 R | F4 A4:.5 G4:.5 F4:2 | F4 G4:.5 F4:.5 E4:2 |
+       E4 F4:.5 E4:.5 D4:2 | C4:1.5 C4:.5 C4:2 | C4 E4 F4 F4 | F4:2 E4:2 |
+       C4:4`,
+      `C4 C4 C4 C4 | D4 C4 C4:2 | C4 C4 C4 C4 | C4:1.5 Bb3:.5 A3:2 |
+       C4 C4 C4 C4 | D4 C4 C4:2 | C4 C4 C4 C4 | C4:1.5 Bb3:.5 A3:2 |
+       A3:2 D4:2 | D4:2 C4:2 | C4:2 Bb3:2 | G3 F3 E3:2 |
+       F3 C4 C4 D4 | C4:2 C4 R | A3:2 D4:2 | D4:2 C4:2 |
+       C4:2 Bb3:2 | G3 F3 E3:2 | F3 C4 C4 D4 | C4:3 Bb3 |
+       A3:4`,
+      `F3 F3 A3 A3 | G3 C3 F3:2 | F3 C3 F3 A3 | C4 C3 F3:2 |
+       F3 F3 A3 A3 | D3 E3 F3:2 | F3 C3 F3 A2 | C3 C3 F3:2 |
+       F3:2 D3 F3 | G3:2 C3 E3 | F3:2 Bb2 D3 | E3 D3 C3 Bb2 |
+       A2 C3 F3 Bb2 | C3:2 C3 R | F3:2 D3 F3 | G3:2 C3 E3 |
+       F3:2 Bb2 D3 | E3 D3 C3 Bb2 | A2 C3 F3 Bb2 | C3:4 |
+       F3:4`,
+    ],
+  },
+  {
+    id: 'deckhalls', christmas: true, style: 'pulse',
+    title: 'Deck the Halls', by: 'Traditional Welsh', level: 5, bpm: 112, beatsPerBar: 4, sharps: 2,
+    phrases: '1 5 9 13',
+    text: `A3:1.5 G3:.5 F#3 E3 | D3 E3 F#3 D3 | E3:.5 F#3:.5 G3:.5 E3:.5 F#3:1.5 E3:.5 | D3 C#3 D3:2 |
+           A3:1.5 G3:.5 F#3 E3 | D3 E3 F#3 D3 | E3:.5 F#3:.5 G3:.5 E3:.5 F#3:1.5 E3:.5 | D3 C#3 D3:2 |
+           E3:1.5 F#3:.5 G3 E3 | F#3:1.5 G3:.5 A3 E3 | F#3:.5 G3:.5 A3 B3:.5 C#4:.5 D4 | C#4 B3 A3:2 |
+           A3:1.5 G3:.5 F#3 E3 | D3 E3 F#3 D3 | B3:.5 B3:.5 B3:.5 B3:.5 A3:1.5 G3:.5 | F#3 E3 D3:2`,
+    // Piano setting by Peter Gerloff, released as CC0 on Wikimedia Commons (Deck the Halls.mid).
+    piano: [
+      `A4:1.5 G4:.5 F#4 E4 | D4 E4 F#4 D4 | E4:.5 F#4:.5 G4:.5 E4:.5 F#4:1.5 E4:.5 | D4 C#4 D4:1.5 R:.5 |
+       A4:1.5 G4:.5 F#4 E4 | D4 E4 F#4 D4 | E4:.5 F#4:.5 G4:.5 E4:.5 F#4:1.5 E4:.5 | D4 C#4 D4:1.5 R:.5 |
+       E4:1.5 F#4:.5 G4 E4 | F#4:1.5 G4:.5 A4 E4 | F#4:.5 G4:.5 A4 B4:.5 C#5:.5 D5 | C#5 B4 A4:1.5 R:.5 |
+       A4:1.5 G4:.5 F#4 E4 | D4 E4 F#4 D4 | B4:.5 B4:.5 B4:.5 B4:.5 A4:1.5 G4:.5 | F#4 E4 D4:2`,
+      `F#4:1.5 E4:.5 D4 C#4 | G3 A3 D4 A3 | C#4:.5 D4:.5 E4:.5 C#4:.5 D4:1.5 C#4:.5 | B3 A3 A3:.5 G3:.5 F#3:.5 R:.5 |
+       F#4:1.5 E4:.5 D4:.5 A3:.5 B3:.5 C#4:.5 | G3 A3 D4 A3 | C#4:.5 D4:.5 E4:.5 C#4:.5 D4:1.5 A#3:.5 | B3 A3 A3:.5 G3:.5 F#3:.5 R:.5 |
+       B3:1.5 C#4:.5 D4 B3 | C#4:1.5 B3:.5 A3 C#4 | D4:.5 E4:.5 F#4 G4:.5 A4:.5 B4 | A4 G#4 A4:.5 G4:.5 F#4:.5 E4:.5 |
+       D4:.5 C#4:.5 C4:.5 B3:.5 D4:.5 C#4:.5 C4 | B3:.5 D4:.5 C#4:.5 B3:.5 A#3:.5 F#3:.5 F#3 | D4:.5 D4:.5 D4:.5 D4:.5 C#4:.5 F4:.5 F#4:.5 E4:.5 | D4 C#4 A3:.5 G3:.5 F#3`,
+      `D3:.5 A3:.5 C#3:.5 A3:.5 D3:.5 A3:.5 A2:.5 A3:.5 | B2:.5 G3:.5 C#3:.5 A3:.5 D3:.5 A3:.5 F#3:.5 A3:.5 | A2:.5 A3:.5 C#3:.5 A3:.5 B2:.5 D4:.5 B3:.5 F#3:.5 | G3:.5 E3:.5 A3:.5 G3:.5 F#3:.5 E3:.5 D3:.5 R:.5 |
+       D3:.5 A3:.5 C#3:.5 A3:.5 D3:.5 F#3:.5 G#3:.5 A3:.5 | B2:.5 G3:.5 C#3:.5 A3:.5 D3:.5 A3:.5 F#3:.5 A3:.5 | A2:.5 A3:.5 C#3:.5 A3:.5 B2:.5 A#3:.5 B3:.5 F#3:.5 | G3:.5 E3:.5 A3:.5 G3:.5 F#3:.5 E3:.5 D3:.5 R:.5 |
+       G3:1.5 A3:.5 B3 G3 | A3:1.5 G3:.5 F#3 A3 | D3:.5 A3:.5 F#3:.5 A3:.5 G3:.5 E4:.5 G#3:.5 E4:.5 | A3:.5 E4:.5 E3:.5 D4:.5 C#4:.5 B3:.5 A3:.5 G3:.5 |
+       F#3:.5 A3:.5 D3:.5 G3:.5 A3:.5 D3:.5 F#3:.5 D3:.5 | G3:.5 B3:.5 A3:.5 G3:.5 F#3:.5 A#2:.5 B2:.5 A3:.5 | G3:.5 G3:.5 G#3:.5 G#3:.5 A3:.5 C#3:.5 D3:.5 G2:.5 | A2:.5 A3:.5 A2:.5 G3:.5 F#3:.5 E3:.5 D3`,
+    ],
+  },
+  {
+    id: 'emmanuel', christmas: true, style: 'broken',
+    title: 'O Come, O Come, Emmanuel', by: 'Traditional', level: 4, bpm: 84, beatsPerBar: 4, sharps: 1, minor: true,
+    phrases: '1 4+3 7+3 10+3 13+3 17+3',
+    text: `R:3 E3 | G3 B3 B3 B3 | A3 C4 B3 A3 | G3:3 A3 | B3 G3 E3 G3 | A3 F#3 E3 D3 | E3:3 A3 |
+           A3 E3 E3 F#3 | G3:2 F#3 E3 | D3:3 G3 | A3 B3 B3 B3 | A3 C4 B3 A3 | G3:3 D4 |
+           D4:3 B3 | B3:3 B3 | A3 C4 B3 A3 | G3:3 A3 | B3 G3 E3 G3 | A3 F#3 E3 D3 | E3:4`,
+    // The setting in the "Common Service Book" (1917), from the public-domain Open Hymnal.
+    piano: [
+      `R:3 E4 | G4 B4 B4 B4 | A4 C5 B4 A4 | G4:3 A4 |
+       B4 G4 E4 G4 | A4 F#4 E4 D4 | E4:3 A4 | A4 E4 E4 F#4 |
+       G4:2 F#4 E4 | D4:3 G4 | A4 B4 B4 B4 | A4 C5 B4 A4 |
+       G4:3 D5 | D5:3 B4 | B4:3 B4 | A4 C5 B4 A4 |
+       G4:3 A4 | B4 G4 E4 G4 | A4 F#4 E4 D4 | E4:3 R`,
+      `R:3 E4 | E4 B3 D4 G4 | G4:3 F#4 | D4:3 D4 |
+       D4 D4 C4 D4 | E4 C4 B3 B3 | B3:3 E4:.5 D4:.5 | C4 A3 E4 D#4 |
+       E4 D4 D4 C#4 | D4:3 B3 | D4 D4 D4 G4 | G4:3 F#4 |
+       G4:3 G4 | F#4:3 G4 | F#4:3 G4 | G4:3 F#4 |
+       G4:3 F#4 | G4 D4 C4 D4 | E4 C4 B3 B3 | B3:3 R`,
+      `R:3 G3 | B3 F#3 G3 D4 | E4:2 D4 C4 | B3:3 F#3 |
+       G3 G3 G3 B3 | A3:2 G3 F#3 | G3:3 A3 | A3 C4 B3 A3 |
+       G3:2 A3 G3 | F#3:3 G3 | F#3 F#3 G3 D4 | E4:2 D4 C4 |
+       B3:3 B3 | A3:3 E4 | D4:3 D4 | E4:2 D4 C4 |
+       B3:3 D4 | D4 G3 G3 B3 | A3:2 G3 F#3 | G3:3 R`,
+      `R:3 E3 | E3 D3 B2 G2 | C3 A2 B2 D3 | G3:3 D3 |
+       G2 B2 C3 B2 | C3 A2 B2 B2 | E3:3 C3:.5 B2:.5 | A2 A3 G3 F#3 |
+       E3 B2 A2 A2 | D3:3 E3 | D3 B2 G2 B2 | C3 A2 B2 D3 |
+       G2:3 G3 | D3:3 E3 | B2:3 G2 | C3 A2 B2 D3 |
+       E3:3 D3 | G2 B2 C3 B2 | C3 A2 B2 B2 | E3:3 R`,
+    ],
+  },
+  {
+    id: 'joyworld', christmas: true, style: 'pulse',
+    title: 'Joy to the World', by: 'Lowell Mason, after Handel', level: 6, bpm: 72, beatsPerBar: 2, sharps: 2,
+    phrases: '1 4+1.5 7+1.5 11+1.5 15+1.5',
+    text: `D4 C#4:.75 B3:.25 | A3:1.5 G3:.5 | F#3 E3 | D3:1.5 A3:.5 | B3:1.5 B3:.5 | C#4:1.5 C#4:.5 | D4:1.5 D4:.5 |
+           D4:.5 C#4:.5 B3:.5 A3:.5 | A3:.75 G3:.25 F#3:.5 D4:.5 | D4:.5 C#4:.5 B3:.5 A3:.5 | A3:.75 G3:.25 F#3:.5 F#3:.5 |
+           F#3:.5 F#3:.5 F#3:.5 F#3:.25 G3:.25 | A3:1.5 G3:.25 F#3:.25 | E3:.5 E3:.5 E3:.5 E3:.25 F#3:.25 | G3:1.5 F#3:.25 E3:.25 |
+           D3:.5 D4 B3:.5 | A3:.75 G3:.25 F#3:.5 G3:.5 | F#3 E3 | D3:2`,
+    // Lowell Mason's 1836 setting, from the public-domain Open Hymnal.
+    piano: [
+      `D5 C#5:.75 B4:.25 | A4:1.5 G4:.5 | F#4 E4 | D4:1.5 A4:.5 |
+       B4:1.5 B4:.5 | C#5:1.5 C#5:.5 | D5:1.5 D5:.5 | D5:.5 C#5:.5 B4:.5 A4:.5 |
+       A4:.75 G4:.25 F#4:.5 D5:.5 | D5:.5 C#5:.5 B4:.5 A4:.5 | A4:.75 G4:.25 F#4:.5 F#4:.5 | F#4:.5 F#4:.5 F#4:.5 F#4:.25 G4:.25 |
+       A4:1.5 G4:.25 F#4:.25 | E4:.5 E4:.5 E4:.5 E4:.25 F#4:.25 | G4:1.5 F#4:.25 E4:.25 | D4:.5 D5 B4:.5 |
+       A4:.75 G4:.25 F#4:.5 G4:.5 | F#4 E4 | D4:2`,
+      `F#4 A4:.75 G4:.25 | F#4:1.5 E4:.5 | D4 C#4 | D4:1.5 D4:.5 |
+       G4:1.5 G4:.5 | E4:1.5 E4:.5 | F#4:1.5 F#4:.5 | F#4:.5 A4:.5 G4:.5 F#4:.5 |
+       F#4:.75 E4:.25 D4:.5 F#4:.5 | F#4:.5 A4:.5 G4:.5 F#4:.5 | F#4:.75 E4:.25 D4:.5 D4:.5 | D4:.5 D4:.5 D4:.5 D4:.25 E4:.25 |
+       F#4:1.5 E4:.25 D4:.25 | C#4:.5 C#4:.5 C#4:.5 C#4:.25 D4:.25 | E4:1.5 D4:.25 C#4:.25 | D4:.5 F#4 G4:.5 |
+       F#4:.75 E4:.25 D4:.5 E4:.5 | D4 C#4 | D4:2`,
+      `D4 D4:.75 D4:.25 | D4:1.5 B3:.5 | A3:1.5 G3:.5 | F#3:1.5 D4:.5 |
+       D4:1.5 D4:.5 | A3:1.5 A3:.5 | A3:1.5 A3:.5 | A3 D4 |
+       D4:1.5 A3:.5 | A3 D4 | D4:1.5 R:.5 | R:1.5 A3:.5 |
+       A3:.5 A3:.5 A3:.5 A3:.5 | A3:2 | A3:1.5 A3:.25 G3:.25 | F#3:.5 A3 D4:.5 |
+       D4:1.5 B3:.5 | A3 A3:.5 G3:.5 | F#3:2`,
+      `D3 D3:.75 D3:.25 | D3:1.5 G2:.5 | A2 A2 | D3:1.5 F#3:.5 |
+       G3:1.5 G3:.5 | A3:1.5 A3:.5 | D3:1.5 D3:.5 | D3 D3 |
+       D3:1.5 D3:.5 | D3 D3 | D3:1.5 R:.5 | R:1.5 D3:.5 |
+       D3:.5 D3:.5 D3:.5 D3:.5 | A3:1.5 A2:.5 | A2:.5 A2:.5 A2:.5 A2:.5 | D3:1.5 D3:.5 |
+       D3:1.5 G2:.5 | A2 A2 | D3:2`,
+    ],
   },
   // The rest of Suzuki Cello Book 2's pieces, taken from public-domain scores of the originals, not from the book.
   // `suzuki` is a piece's place in that book, for the song list.
@@ -191,7 +389,7 @@ const RAW = [
     // After an old public-domain melody.
     id: 'longago', suzuki: 1, style: 'pulse',
     chords: `G | G | D7 | D7 G | G | G | D7 | G | D7 | D7 G | D7 | D7 G | G | G | D7 | G`,
-    title: 'Long, Long Ago', by: 'T. H. Bayly', level: 2, bpm: 92, beatsPerBar: 4, sharps: 1,
+    title: 'Long, Long Ago', by: 'T. H. Bayly', level: 4, bpm: 92, beatsPerBar: 4, sharps: 1,
     phrases: '1 5 9 13',
     text: `G2 G2:.5 A2:.5 B2 B2:.5 C3:.5 | D3 E3:.5 D3:.5 B2:2 | D3 C3:.5 B2:.5 A2:2 | C3 B2:.5 A2:.5 G2:2 |
            G2 G2:.5 A2:.5 B2 B2:.5 C3:.5 | D3 E3:.5 D3:.5 B2:2 | D3 C3:.5 B2:.5 A2 B2:.5 A2:.5 | G2:3 R |
@@ -218,7 +416,7 @@ const RAW = [
     // "Komm, lieber Mai", K. 596, two octaves down.
     id: 'maytime', suzuki: 2, style: 'lilt',
     chords: `G | G | G | D7 | G | G | G | D7 | G | Am | G | Em:1.5 A7:1.5 | D | G | C:1.5 Am:1.5 | G:1.5 D7:1.5 | G`,
-    title: 'May Time', by: 'Mozart', level: 2, bpm: 84, beatsPerBar: 3, dotted: true, sharps: 1,
+    title: 'May Time', by: 'Mozart', level: 4, bpm: 84, beatsPerBar: 3, dotted: true, sharps: 1,
     phrases: '1 5+2.5 9+2.5 13+2.5',
     text: `R:2.5 G2:.5 | G2 B2:.5 D3 G3:.5 | D3:2 B2:.5 G2:.5 | C3 C3:.5 C3:.5 D3:.5 C3:.5 | B2:1.5 R G2:.5 |
            G2 B2:.5 D3 G3:.5 | D3:2 B2:.5 G2:.5 | A2 A2:.5 A2:.5 B2:.5 A2:.5 | G2:1.5 R B2:.5 |
@@ -230,12 +428,12 @@ const RAW = [
     id: 'minuet1', suzuki: 3, style: 'waltz',
     chords: `C | C | G | C:2 G7:1 | C/E | F | G7 | C | Am | D7 | G | D7 | G | Am | D7 | G | C:2 G7:1 | C | Dm | G |
              C/E | F | G7 | C`,
-    title: 'Minuet 1 in C', by: 'J. S. Bach', level: 2, bpm: 96, beatsPerBar: 3, sharps: 0,
+    title: 'Minuet 1 in C', by: 'J. S. Bach', level: 5, bpm: 96, beatsPerBar: 3, sharps: 0,
     phrases: '1 5 9 13 17 21',
     text: `G3 G3 G3 | E3 D3:.5 E3:.5 C3 | D3 G3 F3 | E3:2 D3 |
            G3 F3:.5 E3:.5 D3:.5 C3:.5 | A3 F3:.5 E3:.5 D3:.5 C3:.5 | B2 A2:.5 G2:.5 B2 | C3:3 |
            E3 A3:2 | F#3 E3:.5 F#3:.5 D3 | G3 A3 B3 | A3:.5 G3:.5 F#3:.5 E3:.5 D3 |
-           D4 C4:.5 B3:.5 A3:.5 G3:.5 | E4@2 D4:.5@2 C4:.5@2 B3:.5 A3:.5 | F#3 D3 F#3 | G3:3 |
+           D4 C4:.5 B3:.5 A3:.5 G3:.5 | E4@2 C4:.5@2 B3:.5 A3:.5 G3:.5 | F#3 D3 F#3 | G3:3 |
            G3 F3:.5 E3:.5 D3 | E3 D3:.5 E3:.5 C3 | F3:2 F3:.5 E3:.5 | D3:3 |
            G3 F3:.5 E3:.5 D3:.5 C3:.5 | A3 F3:.5 E3:.5 D3:.5 C3:.5 | B2 A2:.5 G2:.5 B2 | C3:3`,
     // Bach's left hand.
@@ -253,7 +451,7 @@ const RAW = [
     id: 'conquering', suzuki: 5, style: 'pulse',
     chords: `G | G | D7 | D | G | G | Am:1 G:1 D7:2 | G | G | D7:2 G:2 | Am:1 G:1 D7:1 Em:1 | D | Em:3 B7:1 | Em | D A7 |
              D | G | G | D7 | D | G | G | Am:1 G:1 D7:2 | G`,
-    title: 'Chorus from Judas Maccabaeus', by: 'Handel', level: 2, bpm: 92, beatsPerBar: 4, sharps: 1,
+    title: 'Chorus from Judas Maccabaeus', by: 'Handel', level: 4, bpm: 92, beatsPerBar: 4, sharps: 1,
     phrases: '1 5 9 13 17 21',
     text: `D3:2 B2:1.5 C3:.5 | D3:2 G2:2 | A2:.5 B2:.5 C3:.5 D3:.5 C3 B2 | A2:4 | B2:.5 C3:.5 D3:.5 E3:.5 D3 D3 |
            G3:2 D3:2 | C3 B2:.5 A2:.5 A2:1.5 G2:.5 | G2:4 | B2:.5 A2:.5 B2:.5 C3:.5 B2 B2 | A2 B2:.5 A2:.5 G2 G2 |
@@ -277,7 +475,7 @@ const RAW = [
     id: 'hunters', suzuki: 6, style: 'pulse',
     chords: `D | D | D | A7 | D | D | D | E7 | A | D | D | G | A7 | D | D | D:1.5 A7:.5 | D | D | D | D | D | A7 | A7 | D | D | D |
              D`,
-    title: "Hunters' Chorus", by: 'Weber', level: 3, bpm: 96, beatsPerBar: 2, sharps: 2,
+    title: "Hunters' Chorus", by: 'Weber', level: 6, bpm: 96, beatsPerBar: 2, sharps: 2,
     phrases: '1 5+1.5 9+1.5 14 17+1.5 22',
     text: `R:1.5 A2:.5 | D3 D3:.25 E3:.25 F#3:.25 G3:.25 | A3 F#3:.5 F#3:.5 | E3:.5 A3:.5 E3:.5 A3:.5 |
            F#3:.25 G3:.25 F#3:.25 E3:.25 D3:.5 A2:.5 | D3 D3:.25 E3:.25 F#3:.25 G3:.25 | A3 F#3:.5 F#3:.5 |
@@ -309,7 +507,7 @@ const RAW = [
     id: 'musette', suzuki: 7, style: 'block',
     chords: `D | D:3 A7/D:1 | D:3 A7/D:1 | D:3 A7/D:1 | D | D A7/D D A7/D | D | G/D:1 D:2 A7/D:1 | A7/D:3 D:1 | G/D D G/D D |
              A7/D | A7/D | D | D:3 A7/D:1 | D | D | D`,
-    title: 'Musette from English Suite No. 3', by: 'J. S. Bach', level: 3, bpm: 104, beatsPerBar: 4, sharps: 2,
+    title: 'Musette from English Suite No. 3', by: 'J. S. Bach', level: 6, bpm: 104, beatsPerBar: 4, sharps: 2,
     phrases: '1 5+2 9+2 13+2',
     text: `R:2 A2 B2:.5 G2:.5 | A2 D3:.5 E3:.5 F#3 E3:.5 C#3:.5 | D3 A2 D3 E3:.5 C#3:.5 |
            D3:.5 E3:.5 F#3:.5 G3:.5 A3:.5 F#3:.5 G3:.5 E3:.5 | F#3:2 A3 B3:.5 G3:.5 |
@@ -332,7 +530,7 @@ const RAW = [
     id: 'march', suzuki: 8, style: 'pulse',
     chords: `G | G | G | D | G | A7 | D A7 | D | D | D | D | D7 | G | G | G | G7 | C | Am D7 | G:3 D7:1 | Am:1 G:1 D7:2 |
              G | G`,
-    title: 'March in G', by: 'C. P. E. Bach (attr. J. S.)', level: 3, bpm: 100, beatsPerBar: 4, sharps: 1,
+    title: 'March in G', by: 'C. P. E. Bach (attr. J. S.)', level: 6, bpm: 100, beatsPerBar: 4, sharps: 1,
     phrases: '1 5 10 14 18',
     text: `D3:.5 G2:.5 G2:.5 G2:.5 G2:.5 F#3:.5 G3:.5 E3:.5 | D3:.5 G2:.5 G2:.5 G2:.5 G2:.5 D3:.5 E3:.5 C3:.5 |
            B2:.5 G2:.5 B2:.5 D3:.5 G3:.5 D3:.5 G3:.5 A3:.25 B3:.25 | A3:.5 G3:.5 F#3:.5 E3:.5 D3 C3 |
@@ -360,7 +558,7 @@ const RAW = [
     id: 'witches', suzuki: 9, style: 'pulse',
     chords: `D | D | A7 | A7 | D | E7 | A | A | D | D | A7 | A7 | D | G A7 | D | D | A | A | D | D | E7 | E7 | A | A | F |
              F | Gm | Gm A7 | Dm | Dm A7 | A7 | D | D | A7 | A7 | D | G A7 | D | D`,
-    title: "Theme from Witches' Dance", by: 'Paganini', level: 4, bpm: 66, beatsPerBar: 2, sharps: 2,
+    title: "Theme from Witches' Dance", by: 'Paganini', level: 7, bpm: 66, beatsPerBar: 2, sharps: 2,
     phrases: '1 4+1 9 12+1 17 21 25 29 32 35+1',
     text: `F#3:.5 R:.25 E3:.25 D3:.5 R:.25 C#3:.25 | D3:.5 R:.5 A2 | G3:.5 R:.25 F#3:.25 E3:.5 R:.25 D#3:.25 |
            E3:.5 R:.5 A2 | F#3:.5 R:.25 E3:.25 D3:.5 R:.25 C#3:.25 | B2:.5 R:.5 E3 |
@@ -405,7 +603,7 @@ const RAW = [
     // Kōjō no Tsuki.
     id: 'moon', suzuki: 10, style: 'broken',
     chords: `Am | Am | Dm | E7 | Am | Am | Dm E7 | Am | Am | Dm Am | Dm | E7 | Am | Am | Dm E7 | Am`,
-    title: 'The Moon Over the Ruined Castle', by: 'Rentaro Taki', level: 2, bpm: 72, beatsPerBar: 4, minor: true, sharps: 0,
+    title: 'The Moon Over the Ruined Castle', by: 'Rentaro Taki', level: 4, bpm: 72, beatsPerBar: 4, minor: true, sharps: 0,
     phrases: '1 5 9 13',
     text: `E3 E3 A3 B3 | C4 B3 A3:2 | F3 F3 E3 D3 | E3:3 R | E3 E3 A3 B3 | C4 B3 A3:2 | F3 D3 E3:1.5 E3:.5 | A2:3 R |
            C3:1.5 C3:.5 B2 A2 | F3 F3 E3:2 | D3 E3 F3:1.5 F3:.5 | E3:3 R | E3 E3 A3 B3 | C4 B3 A3:2 | F3 D3 E3:1.5 E3:.5 |
@@ -417,7 +615,7 @@ const RAW = [
     chords: `Gm | Gm:3 D7:1 | Gm | D:1 A7:1 D:2 | D | Gm:3 D7:1 | Gm | D:1 A7:1 D:2 | D | Eb F7 | Bb | Cm D7 | Gm | Cm F7 |
              D7 Gm | Cm C7 | D | G D7 | G | C:2 G:1 D7:1 | G | G D7 | G | C:2 G:1 D7:1 | G | G | D7 | D7 | G | G | G D |
              G D7 | G | C:2 G:1 D7:1 | G`,
-    title: 'The Two Grenadiers', by: 'Schumann', level: 4, bpm: 92, beatsPerBar: 4, minor: true, sharps: -2,
+    title: 'The Two Grenadiers', by: 'Schumann', level: 7, bpm: 92, beatsPerBar: 4, minor: true, sharps: -2,
     phrases: '1 5+3 9+3 13+3 17+3 21+3 25+3 29+3 31+3',
     text: `R:3 D3 | G3 G3:.5 A3:.5 Bb3:1/3 Bb3:1/3 Bb3:1/3 A3:.75 A3:.25 | G3 R:2 Bb3 | A3 G3:.5 G3:.5 F#3 E3:.75 E3:.25 |
            D3 D3 R D3 | G3:1.5 A3:.5 Bb3:1/3 Bb3:1/3 Bb3:1/3 A3:1/3 A3:1/3 A3:1/3 | G3 R:2 Bb3 |
@@ -466,7 +664,7 @@ const RAW = [
     chords: `D A7 | D | A7 D | A7 | D A7 | D | D:1 Bm:1 E7:2 | A | A7 | A7 | D | D | G D Em D | Em | D A7 | D | D G | D |
              D A7 | D A7 | G | D | A7 D | A | A7 | D | A7 | D | G | D | Em A7 | D | D A7 | D | A7 D | A7 | D A7 | D |
              D:1 Bm:1 E7:2 | A | A7 | A7 | D | D | G D Em D | Em | D A7 | D`,
-    title: 'Gavotte', by: 'Gossec', level: 4, bpm: 104, beatsPerBar: 4, sharps: 2,
+    title: 'Gavotte', by: 'Gossec', level: 8, bpm: 104, beatsPerBar: 4, sharps: 2,
     phrases: '1 5 9 13 17 21 25 29 33 37 41 45',
     text: `A3:.5 B3:.5 A3:.5 F#3:.5 G3:.5 A3:.5 G3:.5 E3:.5 | D3 D4 D3 R |
            G3:.5 A3:.5 G3:.5 E3:.5 F#3:.5 G3:.5 F#3:.5 D3:.5 | E3 A3 A2 R |
@@ -531,7 +729,7 @@ const RAW = [
     id: 'bourree', suzuki: 13, style: 'pulse',
     chords: `G | G | C | G D7 | G | G A7 | D A7 | D A7 | D | D | Em | B7 | Em | D7 | D7 G | C D7 | G D7 | G D7 | G D7 |
              G D7 | G D7 | G:3 D7:1 | G`,
-    title: 'Bourrée', by: 'Handel', level: 4, bpm: 112, beatsPerBar: 4, sharps: 1,
+    title: 'Bourrée', by: 'Handel', level: 8, bpm: 112, beatsPerBar: 4, sharps: 1,
     phrases: '1 5+3 9+3 13+3 15+3 19+3',
     text: `R:3 D3 | D3 B2 C3:.5 B2:.5 A2:.5 G2:.5 | E3 G3:2 F#3:.5 E3:.5 | D3 C3:.5 B2:.5 A2:.5 B2:.5 C3:.5 A2:.5 |
            B2 G2:2 A2 | B2:.5 C#3:.5 D3:.5 B2:.5 C#3:.5 D3:.5 E3:.5 C#3:.5 |
@@ -645,7 +843,7 @@ export function sightReading(rand = Math.random) {
   }
   bars.push('D3:4');
   const tune = {
-    id: 'sight', style: 'pulse', title: 'Sight-reading', by: 'A new tune every time', level: 3, bpm: 72,
+    id: 'sight', style: 'pulse', title: 'Sight-reading', by: 'A new tune every time', level: 5, bpm: 72,
     beatsPerBar: 4, sharps: 2, text: bars.join(' | '),
   };
   const { notes, totalBeats } = compile(tune);

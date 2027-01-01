@@ -4,97 +4,165 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BardQuest</title>
+<script>
+// Set the look before anything is drawn. main.js keeps it up to date.
+try {
+  const look = JSON.parse(localStorage.getItem('cello-hero.settings'))?.look;
+  if (look === 'dark' || (look === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.theme = 'dark';
+} catch {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=Figtree:ital,wght@0,400;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
 <style>
-/* Varnished-wood surround, cool white music paper for the staff. */
+/* White or charcoal, over acoustic foam panels. Colour is kept for what matters. The music's colours are in staff.js. */
 :root{
+  color-scheme:light;
+  --bg:#f7f7f9; --card:#fff; --picked:#fff0e9; --edge:#cfd1d9; --well:#e6e7ec; --text:#17181c; --dim:#5b5f6b; --error:#ffe3e6;
+  --accent:#cf3f08; --accent-ink:#fff; --good:#08794b; --warn:#946000; --bad:#c81e38;
+  --practice:#1268bf; --slow:#08794b; --full:#946000; --fast:#c81e38;
+  --on:#fff;
+  --shine:#e8480c,#c2279a,#1268bf,#08915a,#e8480c;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224' viewBox='0 0 224 224'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e4e5ea'/%3E%3Cstop offset='.12' stop-color='%23f8f8fa'/%3E%3Cstop offset='.5' stop-color='%23ffffff'/%3E%3Cstop offset='.54' stop-color='%23eeeff2'/%3E%3Cstop offset='1' stop-color='%23e4e5ea'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23e4e5ea'/%3E%3Cstop offset='.12' stop-color='%23f8f8fa'/%3E%3Cstop offset='.5' stop-color='%23ffffff'/%3E%3Cstop offset='.54' stop-color='%23eeeff2'/%3E%3Cstop offset='1' stop-color='%23e4e5ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='0' y='28' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='0' y='56' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='0' y='84' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='140' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='168' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='196' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='0' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='28' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='56' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='84' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='112' y='112' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='140' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='168' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='196' width='112' height='28' fill='url(%23a)'/%3E%3C/svg%3E");
+}
+:root[data-theme=dark]{
   color-scheme:dark;
-  --wood:#34130d; --wood-2:#4a1d13; --edge:#7c3a24; --text:#fbeee6; --dim:#d9b5a4;
-  --amber:#f2a14a; --amber-ink:#2b0f07; --good:#6fdcae; --warn:#ffc862; --bad:#ff9a97;
+  --bg:#1a1b1f; --card:#26282d; --picked:#3a2a23; --edge:#4a4d56; --well:#0d0e10; --text:#f4f4f6; --dim:#b0b3bd; --error:#4a1a24;
+  --accent:#ff7a3d; --accent-ink:#1c0d05; --good:#6fdcae; --warn:#ffc862; --bad:#ff8d8f;
+  --practice:#6fb7ff; --slow:#6fdcae; --full:#ffc862; --fast:#ff7f8c;
+  --on:#121316;
+  --shine:#ffc14d,#ff7bd5,#6fb7ff,#3ff0a5,#ffc14d;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224' viewBox='0 0 224 224'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23131417'/%3E%3Cstop offset='.12' stop-color='%23222429'/%3E%3Cstop offset='.5' stop-color='%232a2c31'/%3E%3Cstop offset='.54' stop-color='%231a1b1f'/%3E%3Cstop offset='1' stop-color='%23131417'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23131417'/%3E%3Cstop offset='.12' stop-color='%23222429'/%3E%3Cstop offset='.5' stop-color='%232a2c31'/%3E%3Cstop offset='.54' stop-color='%231a1b1f'/%3E%3Cstop offset='1' stop-color='%23131417'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='0' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='0' y='28' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='0' y='56' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='0' y='84' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='140' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='168' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='196' y='0' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='0' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='28' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='56' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='84' y='112' width='28' height='112' fill='url(%23b)'/%3E%3Crect x='112' y='112' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='140' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='168' width='112' height='28' fill='url(%23a)'/%3E%3Crect x='112' y='196' width='112' height='28' fill='url(%23a)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--wood);color:var(--text);font:16px/1.5 Figtree,system-ui,sans-serif}
+body{margin:0;overflow-x:clip;min-height:100vh;background:var(--bg) var(--pattern) 50% 0/320px;color:var(--text);font:16px/1.5 Figtree,system-ui,sans-serif}
 h1,h2{font-family:"Bodoni Moda",Georgia,serif;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
 button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--edge);background:var(--wood-2);border-radius:8px;padding:9px 16px;font-weight:600}
-button:hover:enabled{border-color:var(--amber)}
+/* Every button is a raised, slanted plate. The plate is drawn behind, so the words stay straight. */
+button{cursor:pointer;position:relative;isolation:isolate;border:0;background:none;padding:10px 20px;font-weight:800;font-style:italic;transition:transform .12s}
+button::before{content:"";position:absolute;z-index:-1;inset:0 3px;transform:skewX(-9deg);border:2px solid var(--edge);border-radius:5px;background:var(--card);box-shadow:0 3px 0 var(--edge)}
+button:hover::before{border-color:var(--accent)}
+button:active:enabled{transform:translateY(2px)}
 button:disabled{opacity:.5;cursor:default}
-button.main{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
-button.main:hover{background:#ffb767}
-:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button.main{--fill:var(--accent);color:var(--accent-ink)}
+button.main::before{border-color:var(--fill);background:linear-gradient(rgba(255,255,255,.16),transparent 50%) var(--fill);box-shadow:0 3px 0 color-mix(in srgb,var(--fill) 60%,#000)}
+button.main:hover::before{border-color:var(--fill);filter:brightness(1.12)}
+button:focus-visible{outline:none}
+button:focus-visible::before{outline:3px solid var(--text);outline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 
-.screen{max-width:960px;margin:0 auto;padding:28px 24px 56px}
-.screen.slim{max-width:640px}
+/* Every screen is one solid page, centred on the foam. Forms keep a narrower column inside it. */
+main{--side:32px;margin:0 auto;background:var(--bg);border:solid var(--edge);border-width:0 1px;box-shadow:0 0 32px rgba(0,0,0,.16)}
+.screen,#results{max-width:1024px;min-height:100vh;min-height:100dvh;padding:32px var(--side) 56px}
+.screen.slim{padding-inline:max(var(--side),calc((min(100vw,1024px) - 640px)/2))}
 .bar{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.bar h1,.hud h2{font-family:Figtree,system-ui,sans-serif;font-style:italic}
 .bar h1{font-size:clamp(1.7rem,5vw,2.5rem);margin-right:auto}
 .lead{margin:-8px 0 24px;color:var(--dim);max-width:56ch}
-#home{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:36px}
+#home{display:flex;flex-direction:column;justify-content:center;gap:36px}
 #home h1{font-size:clamp(3.4rem,13vw,7.5rem);line-height:.95;padding:10px 0 18px;background:repeating-linear-gradient(var(--edge) 0 2px,transparent 2px 24%)}
-.choices{display:flex;flex-direction:column;gap:12px;width:min(340px,100%)}
-.choices button{font-size:1.25rem;padding:14px 22px;text-align:left}
-#songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-#songs h3{grid-column:1/-1;margin:14px 0 0}
-.song{display:flex;flex-direction:column;text-align:left;border-radius:12px;padding:16px 18px;font-weight:400}
-.song b{font-size:1.2rem;line-height:1.25}
-.song>span{color:var(--dim);font-size:.9rem}
-.song{scroll-margin:16px 0 150px}
-.song.picked{border-color:var(--amber);background:#5d2717;box-shadow:0 0 0 1px var(--amber)}
-#pick{padding-bottom:0}
-#picker{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding:14px 0;background:var(--wood);border-top:1px solid var(--edge)}
-#chooseSong{flex:1}
+.choices{display:flex;flex-direction:column;gap:14px;width:min(480px,100%)}
+.choices button{font-size:1.5rem;padding:14px 32px;text-align:left}
+.choices .main{font-size:1.9rem;padding:16px 32px}
+.choices button:hover{transform:translateX(6px)}
+#goVoice{--fill:var(--practice)}
+#goOcarina{--fill:var(--slow)}
+/* One song per row, all the same height, with the grades in fixed columns so they line up. */
+#songs{display:grid;gap:12px}
+#songs h3{margin:16px 0 0}
+.song{display:grid;grid-template:auto auto/minmax(0,1fr) 140px 240px;align-content:center;column-gap:16px;height:64px;text-align:left;padding:0 24px}
+.song b,.song>span{grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song b{font-size:1.25rem;line-height:1.25}
+.song>span{color:var(--dim);font-size:.875rem;font-weight:700;line-height:1.35}
+.song{scroll-margin:32px 0}
+.song.picked{color:var(--accent-ink)}
+.song.picked::before{border-color:var(--accent);background:linear-gradient(rgba(255,255,255,.16),transparent 50%) var(--accent);box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000),0 0 22px var(--accent)}
+.song.picked :is(span,small,.none){color:inherit}
+.song.picked .cellos{--c:currentColor;--off:color-mix(in srgb,currentColor 30%,transparent)}
 kbd.string{display:none;gap:4px;align-items:center;justify-content:center;height:18px;margin-left:12px;vertical-align:-3px}
 kbd.string i{width:1px;height:100%;background:currentColor;opacity:.6}
 kbd.string i.on{width:5px;border-radius:2px;opacity:1}
 .strings kbd.string{display:inline-flex}
-.grades{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;padding-top:14px}
-.grades small{display:block;color:var(--dim);font-size:.8rem}
-.grades strong{font-size:1.25rem;line-height:1.2}
-.grades .none{color:var(--edge)}
-#speeds{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:22px}
-#speeds button{display:flex;flex-direction:column;text-align:left;border-radius:12px;padding:16px;font-weight:400;border-width:2px}
-#speeds button{position:relative}
-#speeds kbd{position:absolute;right:14px;top:18px}
-#speeds b{font-size:1.25rem}
-#speeds span{color:var(--dim);font-size:.9rem}
-#speeds .high{color:var(--text);font-size:1.35rem;font-weight:700;margin-top:14px;line-height:1.2}
-#speeds [aria-pressed=true]{border-color:var(--amber);background:#5d2717}
-#start{font-size:1.25rem;padding:12px 40px}
+.cellos{--w:14px;--c:var(--good);grid-area:1/2/-1/3;align-self:center;width:calc(10*var(--w));height:calc(2*var(--w));background:linear-gradient(90deg,var(--c) calc(var(--level)*var(--w)),var(--off,var(--edge)) 0);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Ccircle cx='6' cy='1.5' r='1.4'/%3E%3Cpath d='M5.3 2h1.4v7H5.3zM5.6 21h.8v3h-.8z'/%3E%3Cpath d='M6 8C8.5 7.6 9.8 9 9.6 10.8 9.5 12.2 8.3 12.4 8.3 13.6 8.3 14.8 10.8 15 10.8 18 10.8 20.8 8.8 21.8 6 21.8 3.2 21.8 1.2 20.8 1.2 18 1.2 15 3.7 14.8 3.7 13.6 3.7 12.4 2.5 12.2 2.4 10.8 2.2 9 3.5 7.6 6 8z'/%3E%3C/svg%3E") 0 0/var(--w) 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Ccircle cx='6' cy='1.5' r='1.4'/%3E%3Cpath d='M5.3 2h1.4v7H5.3zM5.6 21h.8v3h-.8z'/%3E%3Cpath d='M6 8C8.5 7.6 9.8 9 9.6 10.8 9.5 12.2 8.3 12.4 8.3 13.6 8.3 14.8 10.8 15 10.8 18 10.8 20.8 8.8 21.8 6 21.8 3.2 21.8 1.2 20.8 1.2 18 1.2 15 3.7 14.8 3.7 13.6 3.7 12.4 2.5 12.2 2.4 10.8 2.2 9 3.5 7.6 6 8z'/%3E%3C/svg%3E") 0 0/var(--w) 100% repeat-x}
+.cellos.notes{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Cellipse cx='4.3' cy='18.4' rx='3.4' ry='2.5' transform='rotate(-20 4.3 18.4)'/%3E%3Cpath d='M6.2 4h1.4v14H6.2z'/%3E%3Cpath d='M7.2 4C7.6 7.2 11.4 8 11 12.6 10.9 13.4 10.6 14 10.2 14.5 10.5 11.6 9 10.4 7.2 9.8z'/%3E%3C/svg%3E") 0 0/var(--w) 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Cellipse cx='4.3' cy='18.4' rx='3.4' ry='2.5' transform='rotate(-20 4.3 18.4)'/%3E%3Cpath d='M6.2 4h1.4v14H6.2z'/%3E%3Cpath d='M7.2 4C7.6 7.2 11.4 8 11 12.6 10.9 13.4 10.6 14 10.2 14.5 10.5 11.6 9 10.4 7.2 9.8z'/%3E%3C/svg%3E") 0 0/var(--w) 100% repeat-x}
+.cellos.medium{--c:var(--warn)}
+.cellos.hard{--c:var(--bad)}
+.grades{grid-area:1/3/-1/4;align-self:center;display:grid;grid-template-columns:repeat(3,80px);text-align:center}
+.grades small{display:block;color:var(--dim);font-size:.75rem;line-height:1.3;white-space:nowrap}
+.grades strong{display:block;font-size:1.2rem;line-height:1.2}
+.grades .none{color:var(--dim)}
+/* The speed picker: a table whose rows are slanted bars, like an arcade menu. The chosen bar is filled, glows and sticks out. */
+.speeds{display:grid;gap:10px;margin-bottom:28px}
+.speeds .head,.speeds button{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));align-items:center;width:100%;padding:0 32px;text-align:right}
+.speeds .head{color:var(--dim);font-size:.85rem;font-weight:700}
+.speeds .head span:first-child,.speeds .name{text-align:left}
+.speeds button{--c:var(--practice);height:80px;font-size:1.5rem}
+.speeds button::before{inset:0 6px;border-left:12px solid var(--c);box-shadow:0 4px 0 var(--edge)}
+.speeds .slow{--c:var(--slow)}
+.speeds .full{--c:var(--full)}
+.speeds .fast{--c:var(--fast)}
+.speeds b{display:block;color:var(--c);font-size:1.75rem;font-weight:800;line-height:1.1}
+.speeds small{display:block;color:var(--dim);font-size:.95rem;font-weight:600;line-height:1.3}
+.speeds button span:nth-child(2){font-size:2.4rem;line-height:1}
+.speeds button:hover{transform:translateX(6px)}
+.speeds button:hover::before{border-color:var(--c)}
+.speeds [aria-pressed=true]{color:var(--on);transform:scale(1.02)}
+.speeds [aria-pressed=true]:hover{transform:scale(1.02)}
+.speeds [aria-pressed=true] :is(b,small){color:inherit}
+.speeds [aria-pressed=true]::before{border-color:var(--c);background:linear-gradient(rgba(255,255,255,.16),transparent 50%) var(--c);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 26px var(--c);animation:chosen 1s infinite alternate}
+@keyframes chosen{from{box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 8px var(--c)}}
+#start,#again{font-size:1.6rem;padding:12px 48px}
+#setup .row,#results .row{align-items:center}
 #resetNote{margin:0;color:var(--good)}
 #setup .row{margin-bottom:26px}
+#setup>.panel{max-width:640px}
 .panel h2{font-size:1.45rem;margin-top:14px}
 #setup details .panel{padding-top:8px}
 .panel{display:flex;flex-direction:column;gap:22px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .field{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
-.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--amber)}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
 #ocarinaRow{max-width:420px;margin:0 0 14px}
 #matchRow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 22px}
 #matchNote{margin:0;color:var(--dim)}
 .field small{grid-column:1/-1;color:var(--dim)}
-.field select,.field input[type=number]{background:var(--wood-2);border:1px solid var(--edge);border-radius:6px;padding:6px 8px;max-width:250px}
+.field select,.field input[type=number]{background:var(--card);border:2px solid var(--edge);border-radius:5px;box-shadow:0 3px 0 var(--edge);padding:7px 10px;max-width:250px;font-weight:700}
 .check{display:flex;gap:10px;align-items:flex-start}
-.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--amber);flex:none}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent);flex:none}
 .check small{display:block;color:var(--dim)}
-dialog{width:min(760px,94vw);max-height:92vh;background:var(--wood);color:var(--text);border:1px solid var(--edge);border-radius:12px;padding:24px}
-dialog::backdrop{background:rgba(15,4,2,.7)}
+dialog{width:min(760px,94vw);max-height:92vh;background:var(--bg);color:var(--text);border:1px solid var(--edge);border-radius:12px;padding:24px}
+dialog::backdrop{background:rgba(4,6,18,.75)}
 dialog p{margin:10px 0}
 dialog .help{color:var(--dim);font-size:.92rem}
-dialog textarea{width:100%;height:42vh;background:#1f0a06;color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace;margin-bottom:12px}
+dialog textarea{width:100%;height:42vh;background:var(--well);color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace;margin-bottom:12px}
 #error{max-width:640px;margin:20px auto 0!important}
-#edError,#error{background:#5d1a1a;border:1px solid var(--bad);border-radius:8px;padding:12px 14px;margin:0}
+#edError,#error{background:var(--error);border:1px solid var(--bad);border-radius:8px;padding:12px 14px;margin:0}
 
 .tuner{display:flex;align-items:center;gap:14px}
 .tuner output{font:800 1.9rem/1 "Bodoni Moda",Georgia,serif;width:3.2ch;flex:none}
 .dial{position:relative;flex:1;height:30px;min-width:90px;border-bottom:2px solid var(--edge)}
 .dial::before{content:"";position:absolute;left:calc(50% - 1px);bottom:0;width:2px;height:16px;background:var(--dim)}
 .dial::after{content:"";position:absolute;left:35%;width:30%;bottom:-2px;height:2px;background:var(--good)}
-.dial i{position:absolute;bottom:0;width:4px;height:28px;margin-left:-2px;left:50%;border-radius:2px;background:var(--amber);opacity:0}
+.dial i{position:absolute;bottom:0;width:4px;height:28px;margin-left:-2px;left:50%;border-radius:2px;background:var(--accent);opacity:0}
 .tuner .cents{width:8.5ch;flex:none;color:var(--dim);font-size:.9rem}
 
+#party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#record b,#shout b{display:block;font-weight:800;line-height:1.05;letter-spacing:-.01em;color:transparent;background:linear-gradient(90deg,var(--shine)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 1.6s linear infinite}
+#record{margin:18px 0 6px;transform-origin:left center}
+#record b{font-size:clamp(2.4rem,8vw,4.8rem)}
+#record span{font-size:1.15rem;font-weight:700}
+#record.fresh{animation:slam .55s cubic-bezier(.2,1.5,.4,1) both}
+#letter.slam{animation:slam .6s .35s cubic-bezier(.2,1.5,.4,1) both;text-shadow:0 0 44px currentColor;transform-origin:left center}
+#play{position:relative;max-width:1440px}
+#shout{position:absolute;z-index:4;top:0;left:0;right:0;padding:10px 20px 16px;text-align:center;pointer-events:none;background:var(--card);border-bottom:3px solid var(--accent);box-shadow:0 0 40px var(--accent);animation:drop .35s cubic-bezier(.2,1.5,.4,1)}
+#shout b{font-size:clamp(1.8rem,5vw,3rem)}
+#shout span{font-weight:700}
+#pointsStat.beaten b{color:var(--accent);text-shadow:0 0 18px var(--accent)}
+@keyframes shine{to{background-position:-200% 0}}
+@keyframes slam{from{transform:scale(3.2);opacity:0}}
+@keyframes drop{from{transform:translateY(-100%)}}
 #play{height:100vh;height:100dvh;display:flex;flex-direction:column}
 .hud{display:flex;align-items:center;gap:12px 32px;padding:14px 22px;flex-wrap:wrap}
 .hud h2{font-size:1.35rem;margin-right:auto}
@@ -104,19 +172,19 @@ dialog textarea{width:100%;height:42vh;background:#1f0a06;color:var(--text);bord
 #lanes{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .lane{position:relative;flex:1;min-height:0}
 .lane canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lane p{position:absolute;right:12px;top:4px;margin:0;color:#ffd9b0;font-weight:700}
+.lane p{position:absolute;right:12px;top:4px;margin:0;color:var(--text);font-weight:700}
 #group{display:flex;flex-direction:column;gap:14px}
 .foot{display:flex;align-items:center;gap:14px 28px;padding:14px 22px;flex-wrap:wrap}
 .foot .tuner{flex:1;min-width:270px;max-width:520px}
 .foot .row{margin-left:auto}
 #healthRow{display:flex;align-items:center;gap:12px;padding:0 22px 12px}
 #healthRow span{font-weight:700;font-size:.9rem}
-#health{position:relative;flex:1;height:28px;border-radius:9px;background:#1a0a12;border:2px solid var(--edge);overflow:hidden}
-#health::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 3px),#1a0a12 calc(5% - 3px) 5%)}
+#health{position:relative;flex:1;height:28px;border-radius:9px;background:var(--well);border:2px solid var(--edge);overflow:hidden}
+#health::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 3px),var(--well) calc(5% - 3px) 5%)}
 #health i{display:block;height:100%;width:50%;background:#3ff0a5;transition:width .18s}
 #health.mid i{background:#ffc14d}
 #health.low i{background:#ff5b6e}
-#health.max{border-color:var(--amber);box-shadow:0 0 14px var(--amber)}
+#health.max{border-color:var(--accent);box-shadow:0 0 14px var(--accent)}
 #health.dead{border-color:var(--bad);opacity:.6}
 #health .hurt{animation:hurt .3s}
 #health .heal{animation:heal .25s}
@@ -126,34 +194,35 @@ dialog textarea{width:100%;height:42vh;background:#1f0a06;color:var(--text);bord
 @keyframes warn{to{box-shadow:0 0 16px #ff5b6e}}
 .bump{animation:bump .18s}
 @keyframes bump{40%{transform:scale(1.25)}}
-#streak{transform-origin:left bottom;color:var(--amber)}
-#letter{font:800 clamp(6rem,20vw,10rem)/.9 Figtree,system-ui,sans-serif;color:var(--amber);letter-spacing:-.04em;margin:8px 0}
+#streak{transform-origin:left bottom;color:var(--accent)}
+#letter{font:800 clamp(6rem,20vw,10rem)/.9 Figtree,system-ui,sans-serif;color:var(--accent);letter-spacing:-.04em;margin:8px 0}
 #letter.F{color:var(--bad)}
 #banner{font-size:1.5rem;font-weight:700;margin:0 0 18px;color:var(--good)}
 #tally{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0 0 24px;padding:0;list-style:none;font-weight:700}
 #tally b{font-size:1.4rem;margin-left:6px}
 details{margin:0 0 26px}
-summary{cursor:pointer;font-weight:700;padding:8px 0}
+summary{cursor:pointer;font-size:1.1rem;font-weight:800;font-style:italic;padding:8px 0}
 #credit{color:var(--dim);font-size:.85rem;margin-top:34px}
 #credit a{color:inherit}
-@media (prefers-reduced-motion:reduce){#health.low,#health i,.bump{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#health.low,#health i,.bump,#record,#record b,#shout,#shout b,#letter,.speeds button::before{animation:none!important}button{transition:none!important}}
 #stage{position:relative;flex:1;min-height:0;display:flex}
-#cover{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff1e2;font:800 5rem "Bodoni Moda",Georgia,serif;padding-bottom:42vh}
+#cover{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--text);font:800 5rem "Bodoni Moda",Georgia,serif;padding-bottom:42vh}
 
-#results{max-width:820px;margin:0 auto;padding:44px 24px}
 #results details{margin-top:28px}
-#results h2{font-size:clamp(2rem,5vw,3rem)}
 .scores{display:flex;flex-wrap:wrap;gap:18px 44px;margin-bottom:26px}
 .scores b{font-size:2.1rem}
 #phraseBox{margin-bottom:28px}
 #phraseBox h3{font-size:1.25rem;margin:0}
 #phraseHelp{margin:2px 0 14px;color:var(--dim)}
 #phrases{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-#phrases button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:start;text-align:left;border-radius:12px;padding:14px 16px;font-weight:400}
-#phrases .worst{border-color:var(--amber);background:#5d2717}
+.phrase{border:2px solid var(--edge);border-left-width:10px;box-shadow:0 4px 0 var(--edge);background:var(--card);display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:start;text-align:left;border-radius:5px;padding:14px 16px}
+#phrases .worst{border-color:var(--accent);background:var(--picked)}
+.phrase .row{grid-column:1/-1;margin-top:10px}
+.phrase button{flex:1;padding:8px 10px}
+.phrase button small{display:block;font-weight:400;color:var(--good)}
 #phrases strong{font-size:1.3rem;line-height:1.2}
 #phrases span{grid-column:1/-1;color:var(--dim);font-size:.9rem}
-#phrases .good,#phrases .practised{color:var(--good)}
+#phrases .good{color:var(--good)}
 #phrases .fair{color:var(--warn)}
 #phrases .poor{color:var(--bad)}
 #reports h3{font-size:1.25rem;margin:0 0 8px}
@@ -164,7 +233,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 .strip b{display:block;font-size:1rem;color:var(--good)}
 .strip .ok b,.strip .rough b{color:var(--warn)}
 .strip .miss b{color:var(--bad)}
-@media (max-width:520px){#chooseSong{order:-1;flex-basis:100%}#prevSong,#nextSong{flex:1}#speeds{grid-template-columns:1fr}#speeds .high{margin-top:4px}}
+@media (max-width:620px){main{--side:16px}.song{column-gap:8px;padding:0 10px 0 16px;grid-template-columns:minmax(0,1fr) 162px}.song>span{display:none}.cellos{--w:8px;grid-area:2/1}.grades{grid-column:2/3}.song b{font-size:1rem;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.grades{grid-template-columns:repeat(3,54px)}.grades small{font-size:.65rem}.speeds .head,.speeds button{padding:0 16px 0 24px}.speeds .head{font-size:.75rem}.speeds button{height:68px;font-size:.95rem}.speeds b{font-size:1.1rem}.speeds small{font-size:.75rem}.speeds button span:nth-child(2){font-size:1.5rem}}
 @media (max-width:760px){.hud{gap:8px 20px}.stat b{font-size:1.15rem}}
 </style>
 </head>
@@ -187,13 +256,12 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
   <div class="field" id="ocarinaRow" hidden><label for="ocarina">Your ocarina</label><select id="ocarina"></select><small>Fingerings stay the same. The notes, piano and listening change to match.</small></div>
   <div id="matchRow" hidden><button id="match">Match my ocarina</button><p id="matchNote" role="status"></p></div>
   <div id="songs"></div>
-  <div id="picker"><button id="prevSong">Previous<kbd data-string="G"></kbd></button><button class="main" id="chooseSong"></button><button id="nextSong">Next<kbd data-string="D"></kbd></button></div>
 </main>
 
-<main id="setup" class="screen slim" hidden>
+<main id="setup" class="screen" hidden>
   <div class="bar"><button id="setupBack">Back<kbd data-string="A"></kbd></button><h1 id="setupTitle"></h1><button id="setupOptions">Options</button></div>
   <p class="lead" id="setupBy"></p>
-  <div id="speeds" role="group" aria-label="Difficulty"></div>
+  <div id="speeds" class="speeds" role="group" aria-label="Speed"></div>
   <div class="row"><button class="main" id="start">Play</button><button id="listen">Hear it first</button><button id="editSong" hidden>Edit this song</button></div>
   <div class="panel">
     <div class="field" id="singersRow"><label for="singers">Singers</label><select id="singers"><option value="1">1</option><option value="2">2 (duet)</option><option value="3">3 parts</option><option value="4">4 parts</option></select><small id="singersHelp"></small></div>
@@ -220,25 +288,28 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
     <div class="field"><label for="level">Scoring</label><select id="level"></select></div>
     <div class="field"><label for="death">When health runs out</label><select id="death"></select></div>
     <label class="check"><input type="checkbox" id="anyOctave"><span>Accept any octave<small>A right note counts even if it's higher or lower than written. For cello, ocarina and solo singing; groups always need the written octave.</small></span></label>
+    <h2>Look</h2>
+    <div class="field"><label for="look">Theme</label><select id="look"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Match my device</option></select></div>
     <h2>Music on screen</h2>
     <label class="check"><input type="checkbox" id="page"><span>Show a page of sheet music<small>The music stays still and the line moves across it. Turn this off to have the music scroll instead. Groups always scroll.</small></span></label>
     <label class="check"><input type="checkbox" id="hints"><span>Show hints<small>String and finger for cello (D1 is D string, first finger), note names for singing, finger holes for ocarina</small></span></label>
     <label class="check"><input type="checkbox" id="treble"><span>Treble clef for cello</span></label>
     <label class="check"><input type="checkbox" id="trebleVoice"><span>Treble clef for singing</span></label>
     <h2>Sound</h2>
-    <div class="field"><label for="piano">Piano accompaniment</label><span class="num" id="pianoOut"></span><input type="range" id="piano" min="0" max="100" step="5"><small>On speakers, keep it quieter than you are so the mic can hear you.</small></div>
+    <div class="field"><label for="band">Instruments</label><select id="band"><option value="piano">Piano</option><option value="orchestra">Orchestra</option></select><small>Who plays the accompaniment, and the tune when you hear it first or have it played along with you. The orchestra takes a little longer to load the first time.</small></div>
+    <div class="field"><label for="piano">Accompaniment volume</label><span class="num" id="pianoOut"></span><input type="range" id="piano" min="0" max="100" step="5"><small>On speakers, keep it quieter than you are so the mic can hear you.</small></div>
     <label class="check"><input type="checkbox" id="click"><span>Metronome</span></label>
     <label class="check"><input type="checkbox" id="guide"><span>Play the tune along with me<small>Needs headphones, or the mic will score the game's own notes</small></span></label>
     <h2>Microphone</h2>
     <div class="field" id="micField" hidden><label for="mic">Microphone</label><select id="mic"></select></div>
-    <div class="field"><label for="speaker">Extra speaker delay</label><span class="num" id="speakerOut"></span><input type="range" id="speaker" min="0" max="400" step="5"><small>If the piano sounds behind the line, raise this until they match. Bluetooth may need it.</small></div>
+    <div class="field"><label for="speaker">Extra speaker delay</label><span class="num" id="speakerOut"></span><input type="range" id="speaker" min="0" max="400" step="5"><small>If the music sounds behind the line, raise this until they match. Bluetooth may need it.</small></div>
     <div class="field"><label for="offset">Mic delay</label><span class="num" id="offsetOut"></span><input type="range" id="offset" min="0" max="400" step="5"><small>If good notes are marked late, raise this. The results page can set it for you.</small></div>
     <div class="field"><label for="a4">A tuned to (Hz)</label><input type="number" id="a4" min="415" max="450"></div>
     <h2>High scores</h2>
     <div class="row"><button id="resetScores">Reset all scores</button></div>
     <p id="resetNote" role="status" hidden>All high scores erased.</p>
   </div>
-  <p id="credit">Piano: <a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, trimmed and filtered as it plays.</p>
+  <p id="credit">Piano: <a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, trimmed and filtered as it plays. Orchestra: <a href="https://versilian-studios.com/vsco-community/">VSCO 2 Community Edition</a>, with <a href="https://freesound.org/people/flcellogrl/packs/12408/">cello by flcellogrl</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, collected by <a href="https://github.com/nbrosowsky/tonejs-instruments">Nicholaus Brosowsky</a>, trimmed and looped.</p>
 </main>
 
 <dialog id="editor" aria-labelledby="edTitle">
@@ -252,6 +323,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 </dialog>
 
 <main id="play" hidden>
+  <div id="shout" role="status" hidden></div>
   <div class="hud">
     <h2 id="title"></h2>
     <div class="stat" id="pointsStat"><b class="num" id="points">0</b><span>points</span></div>
@@ -269,13 +341,15 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 </main>
 
 <main id="results" hidden>
-  <h2 id="resTitle"></h2>
+  <div class="bar"><button id="back">All songs<kbd data-string="A"></kbd></button><h1 id="resTitle"></h1></div>
+  <div id="record" hidden><b>NEW HIGH SCORE!</b><span id="recordBy"></span></div>
   <div id="letter" role="img"></div>
   <p id="banner"></p>
   <div class="scores" id="scores"></div>
   <ul id="tally"></ul>
   <p id="unsaved" hidden>This browser is blocking storage, so your scores will be lost when you close the page.</p>
-  <div class="row"><button class="main" id="again">Play again</button><button id="slower"></button><button id="faster"></button><button id="back">All songs<kbd data-string="A"></kbd></button><button id="fixDelay" hidden></button></div>
+  <div class="speeds" id="againSpeeds" role="group" aria-label="Speed for playing again"></div>
+  <div class="row"><button class="main" id="again">Play again</button><button id="fixDelay" hidden></button></div>
   <details id="notesBox"><summary>Practice notes</summary><div class="scores" id="moreScores"></div><div id="phraseBox"><h3>Phrases</h3><p id="phraseHelp"></p><div id="phrases"></div></div><div id="reports"></div></details>
 </main>
 <script type="module" src="main.js"></script>

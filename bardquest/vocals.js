@@ -1,10 +1,11 @@
 // Songs for singing mode: public-domain tunes and words. Same notation as songs.js, plus
 // `words`: one per note, `-` at the end joins syllables, `_` holds the last one.
 import { compile } from './songs.js';
+import { QUEEN } from './aria.js';
 
 const RAW = [
   {
-    id: 'v-duet', singers: 2, style: 'broken', title: 'Twinkle, Twinkle (duet)', by: 'Jane Taylor', level: 1, bpm: 80, beatsPerBar: 4, sharps: 0,
+    id: 'v-duet', singers: 2, style: 'broken', title: 'Twinkle, Twinkle (duet)', by: 'Jane Taylor', level: 2, bpm: 80, beatsPerBar: 4, sharps: 0,
     chords: `C | F C | F C | G7 C | C G7 | C G7 | C G7 | C G7 | C | F C | F C | G7 C`,
     phrases: '1 5 9',
     text: `C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 |
@@ -32,7 +33,7 @@ const RAW = [
     words: `Lon- don Bridge is | fall- ing down, | fall- ing down, | fall- ing down. | Lon- don Bridge is | fall- ing down, | my fair | la- dy.`,
   },
   {
-    id: 'v-twinkle', style: 'broken', title: 'Twinkle, Twinkle, Little Star', by: 'Jane Taylor', level: 1, bpm: 84, beatsPerBar: 4, sharps: 0,
+    id: 'v-twinkle', style: 'broken', title: 'Twinkle, Twinkle, Little Star', by: 'Jane Taylor', level: 2, bpm: 84, beatsPerBar: 4, sharps: 0,
     chords: `C | F C | F C | G7 C | C G7 | C G7 | C G7 | C G7 | C | F C | F C | G7 C`,
     phrases: '1 5 9',
     text: `C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 |
@@ -52,7 +53,7 @@ const RAW = [
             Mer- ri- ly, mer- ri- ly, | mer- ri- ly, mer- ri- ly, | life is but a | dream.`,
   },
   {
-    id: 'v-frere', round: { bars: 2, chords: 'G:1 D7:1 G:2' }, style: 'pulse', title: 'Frère Jacques', by: 'Traditional, French', level: 2, bpm: 88, beatsPerBar: 4, sharps: 1,
+    id: 'v-frere', round: { bars: 2, chords: 'G:1 D7:1 G:2' }, style: 'pulse', title: 'Frère Jacques', by: 'Traditional, French', level: 3, bpm: 88, beatsPerBar: 4, sharps: 1,
     chords: `G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2 | G:1 D7:1 G:2`,
     phrases: '1 3 5 7',
     text: `G4 A4 B4 G4 | G4 A4 B4 G4 | B4 C5 D5:2 | B4 C5 D5:2 |
@@ -61,7 +62,7 @@ const RAW = [
             Son- nez les ma- ti- nes, | son- nez les ma- ti- nes, | din, din, don! | Din, din, don!`,
   },
   {
-    id: 'v-jingle', style: 'pulse', title: 'Jingle Bells', by: 'James Pierpont', level: 2, bpm: 104, beatsPerBar: 4, sharps: -1,
+    id: 'v-jingle', style: 'pulse', title: 'Jingle Bells', by: 'James Pierpont', level: 3, bpm: 104, beatsPerBar: 4, sharps: -1,
     chords: `F | F | F | F | Bb | Bb:1 F:3 | F:1 G7:3 | C7 | F | F | F | F | Bb | Bb:1 F:3 | C7 | F`,
     phrases: '1 5 9 13',
     text: `A4 A4 A4:2 | A4 A4 A4:2 | A4 C5 F4:1.5 G4:.5 | A4:4 |
@@ -74,7 +75,7 @@ const RAW = [
             Oh, what fun it | is to ride in a | one- horse o- pen | sleigh!`,
   },
   {
-    id: 'v-joyful', style: 'pulse', title: 'Joyful, Joyful, We Adore Thee', by: 'Beethoven, words by Henry van Dyke', level: 2, bpm: 96, beatsPerBar: 4, sharps: -1,
+    id: 'v-joyful', style: 'pulse', title: 'Joyful, Joyful, We Adore Thee', by: 'Beethoven, words by Henry van Dyke', level: 3, bpm: 96, beatsPerBar: 4, sharps: -1,
     chords: `F C7 | F C7 F C7 | F:2 C7:1 F:1 | F C7 | F C7 | F C7 F C7 | F:2 C7:1 F:1 | C7 F |
              C7 F | C7 F | C7:2 F:1 C7:1 | Dm:1 G7:1 C:2 | F C7 | F C7 F C7 | F:2 C7:1 F:1 | C7 F`,
     phrases: '1 5 9 13',
@@ -88,7 +89,7 @@ const RAW = [
             Giv- er of im- | mor- tal glad- ness, | fill us with the | light of day!`,
   },
   {
-    id: 'v-amazing', style: 'waltz', title: 'Amazing Grace', by: 'John Newton', level: 2, bpm: 84, beatsPerBar: 3, sharps: 1,
+    id: 'v-amazing', style: 'waltz', title: 'Amazing Grace', by: 'John Newton', level: 4, bpm: 84, beatsPerBar: 3, sharps: 1,
     chords: `G | G | G:2 D7:1 | C | G | G | G:2 D7:1 | D7 | G | G | G:2 D7:1 | C | G | G | G:2 D7:1 | G`,
     phrases: '1 5+2 9+2 13+2',
     text: `R:2 D4 | G4:2 B4:.5 G4:.5 | B4:2 A4 | G4:2 E4 | D4:2 D4 | G4:2 B4:.5 G4:.5 | B4:2 A4 | D5:3 |
@@ -97,7 +98,7 @@ const RAW = [
             I | once was _ | lost, but | now am | found, was | blind, but _ | now I | see.`,
   },
   {
-    id: 'v-auld', style: 'pulse', title: 'Auld Lang Syne', by: 'Robert Burns', level: 3, bpm: 88, beatsPerBar: 4, sharps: -1,
+    id: 'v-auld', style: 'pulse', title: 'Auld Lang Syne', by: 'Robert Burns', level: 5, bpm: 88, beatsPerBar: 4, sharps: -1,
     chords: `F | F | C7 | F | Bb | F | C7 | Dm:3 C7:1 | F`,
     phrases: '1 3+3 5+3 7+3',
     text: `R:3 C4 | F4:1.5 F4:.5 F4 A4 | G4:1.5 F4:.5 G4 A4 | F4:1.5 F4:.5 A4 C5 | D5:3 D5 |
@@ -105,6 +106,18 @@ const RAW = [
     words: `Should | auld ac- quain- tance | be for- got, and | nev- er brought to | mind? Should |
             auld ac- quain- tance | be for- got, and | days of auld lang | syne?`,
   },
+  {
+    // From Mary's own MuseScore file. `real` keeps the cello a cello, whatever the Instruments option says.
+    id: 'v-nomine', real: true, title: 'Nomine Dicto', by: 'Mary Billington', level: 4, bpm: 160, beatsPerBar: 3, sharps: 1, minor: true,
+    phrases: '1 5 9 13',
+    text: `B4 A4 G4 | F#4 E4:2 | F#4:1.5 E4:.5 F#4 | G4:3 | E4 F#4 G4 | A4:3 | F#4 F#4:.5 E4:.5 B3 | E4 E4:2 |
+           E4:2 D5 | B4 A4:2 | A4:1.5 G4:.5 F#4 | G4 A4:2 | E4:2 E4 | G4 F#4 E4 | D4:1.5 B3:.5 D4 | E4:3`,
+    words: `no- mi- ne | me- o, | do- na dan- | tur | pul- chri- tu- | do, | gau- di- a pa- | ran- tur |
+            sa- pi- | en- tia, | grat- i- a | flo- ret | fe- lix | om- ni- a | mi- hi flo- | ret`,
+    score: [{ on: 'cello', gain: 1.25, keys: true, line: `f E3:6 | R:3 | D3:3 | E3:6 | R:3 | A2:3 | B2:3 | E2:3 |
+      G2:3 | D3:6 | R:3 | C3:6 | R:3 | A2:3 | G2:3 | E2:3` }],
+  },
+  QUEEN,
 ];
 
 export function addWords(song) {
