@@ -193,6 +193,36 @@ const RAW = [
     score: [{ on: 'violin', gain: 1, keys: true, line: `f B4 A4 G4 | F#4 E4:2 | F#4:1.5 E4:.5 F#4 | G4:3 | E4 F#4 G4 | A4:3 | F#4 F#4:.5 E4:.5 B3 | E4 E4:2 |
            E4:2 D5 | B4 A4:2 | A4:1.5 G4:.5 F#4 | G4 A4:2 | E4:2 E4 | G4 F#4 E4 | D4:1.5 B3:.5 D4 | E4:3` }],
   },
+  {
+    // The id is from when this was an added song, so its high scores carry on.
+    id: 'my-once-upon-a-december', style: 'waltz',
+    title: 'Once Upon a December', by: 'Flaherty and Ahrens', level: 5, bpm: 124, beatsPerBar: 3, sharps: 2, minor: true,
+    chords: `Bm | F#7/C# | B7/D# | Em | Em/G | Bm/F# | Em/G | Bm/F# |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | F#7/A# | Bm |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/F# | Em/C# | F#7 | G/B | B7/D# |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/D | C#7/G# | C#7/G# | F#7 | F#7 |
+           Bm | F#7/C# | B7/D# | Em | Em/G | Bm/F# | Em/G | F#7 |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | C#7/E# | F#7 |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | F#7/A# | Bm |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/F# | Em/C# | F#7 | G/B | B7/D# |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/D | C#7/G# | C#7/G# | F#7 | F#7 |
+           Bm | F#7/C# | B7/D# | Em | Em/G | Bm/F# | Em/G | F#7 |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | F#7/A# | B7/A |
+           Em | Em/B | G/B | Bm/G# | Bm/G# | Em/G | Bm/F# | F#7 | F#7 | Bm`,
+    phrases: '1 9 17 25 33 41 49 57 65 73 81 89',
+    text: `F#3:2 G3 | F#3:3 | A3:2 G3 | E3:3 | G3:2 E3 | F#3 D3:1.5 B2:.5 | E3:3 | F#3:3 |
+           F#3:2 G3 | F#3:3 | F#3:2 B3 | E3:3 | G3:2 E3 | F#3:1.5 D3:.5 B2 | C#3:2 D3 | B2:3 |
+           A3:2 G3 | A3:2 G3 | G3:2 F#3 | F#3:3 | G3:2 F#3 | F#3 A3 G3 | G3:2 F#3 | F#3:3 |
+           A3:2 G3 | A3:2 G3 | G3:2 F#3 | F#3:2 D3 | C#3:2 D3 | C#3:2 D3 | F#3:3 | R:3 |
+           F#3:2 G3 | F#3:3 | A3:2 G3 | E3:3 | G3:2 E3 | F#3:1.5 D3:.5 B2 | E3:3 | F#3:3 |
+           F#3:2 G3 | F#3:3 | F#3:2 B3 | E3:3 | G3:2 E3 | F#3:1.5 D3:.5 B2 | C#3:3 | F#3:3 |
+           F#3:2 G3 | F#3:3 | F#3:2 B3 | E3:3 | G3:2 E3 | F#3:1.5 D3:.5 B2 | C#3:2 D3 | B2:3 |
+           A3:2 G3 | A3:2 G3 | G3:2 F#3 | F#3:3 | G3:2 F#3 | F#3 A3 G3 | G3:2 F#3 | F#3:3 |
+           A3:2 G3 | A3:2 G3 | G3:2 F#3 | F#3:2 D3 | C#3:2 D3 | C#3:2 D3 | F#3:3 | R:3 |
+           F#3:2 G3 | F#3:3 | A3:2 G3 | E3:3 | G3:2 E3 | F#3:1.5 D3:.5 B2 | E3:3 | F#3:3 |
+           F#3:2 G3 | F#3:3 | F#3:2 B3 | E3:3 | G3:2 E3 | F#3:1.5 D3:.5 B2 | C#3:2 D3 | F#3:3 |
+           G3:2 A3 | G3:3 | G3:2 F#3 | B3:3 | R:3 | G3:2 E3 | F#3:1.5 D3:.5 B2 | C#3:3 | A#3:3 | B3:3`,
+  },
   // Christmas carols, all long out of copyright. Each has a real piano part, tune included, credited below.
   {
     id: 'godrest', christmas: true, style: 'pulse',

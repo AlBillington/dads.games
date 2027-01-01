@@ -5,8 +5,7 @@ import { Judge, Seeker, LEVELS, rulesFor, median, toneOf } from './judge.js';
 import { SteadyLine, StringKeys } from './line.js';
 import { SONGS, KEYS, keyLabel, arrange, sightReading, midiName } from './songs.js';
 import { VOCALS, arrangeVocal } from './vocals.js';
-import { KINDS, matchOcarina, ocarinaSongs, forOcarina, keysFor } from './ocarina.js';
-import { parseSong, forCello, TEMPLATE } from './mine.js';
+import { KINDS, matchOcarina, ocarinaSongs, keysFor } from './ocarina.js';
 import { pianoPart, playPiano, loadPiano, makeHall } from './piano.js';
 import { orchestraPart, playOrchestra, loadOrchestra, leadFor } from './orchestra.js';
 import { Health, noteRuns, letterGrade, WORDS, RUN_BONUS, DEATHS } from './arena.js';
@@ -179,23 +178,7 @@ const slot = () => ({ voice: 'vocal', ocarina: 'ocarina' })[settings.mode] ?? 's
 const canSplit = s => singing() && Boolean(s.chords);
 const singerCount = (s = song) => canSplit(s) ? settings.singers[s.id] ?? s.raw.singers ?? 1 : 1;
 
-
-// Songs the player added, kept as text in this browser.
-let mine = [];
-// Played from this computer, the game also shows the private songs named in my-songs/list.txt. That folder is never published.
-let folder = [];
-if (['localhost', '127.0.0.1'].includes(location.hostname)) try {
-  const read = async name => { const reply = await fetch(`my-songs/${name}`); if (!reply.ok) throw new Error(name); return reply.text(); };
-  folder = await Promise.all((await read('list.txt')).split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(read));
-} catch { folder = []; }
-function loadMine() {
-  mine = [...store.get('mine', []), ...folder].flatMap(text => { try { return [{ text, sung: parseSong(text) }]; } catch { return []; } })
-    .filter((m, i, all) => all.findIndex(x => x.sung.id === m.sung.id) === i)   // a copy edited in this browser comes first
-    .map(m => ({ ...m, played: forCello(m.sung) }));
-}
-loadMine();
-const songList = () => singing() ? [...VOCALS, ...mine.map(m => m.sung)]
-  : ocarina() ? [...ocarinaSongs(settings.ocarina), ...mine.map(m => forOcarina(m.sung, settings.ocarina)).filter(Boolean)] : [...SONGS, ...mine.map(m => m.played)];
+const songList = () => singing() ? VOCALS : ocarina() ? ocarinaSongs(settings.ocarina) : SONGS;
 
 // Each mode has its own songs and remembers the last one picked.
 let song;
@@ -209,7 +192,7 @@ function recallSong() {
 const chosenKey = () => settings.key !== null && (!ocarina() || keysFor(song).some(k => k.sharps === settings.key)) ? settings.key : null;
 
 // One high score per song and speed, whatever the key. Groups score more points, so they keep their own.
-const scoreKey = s => s.id + (s.mine && singing() ? ':sung' : s.mine && ocarina() ? ':ocarina' : '') + (singerCount(s) > 1 ? `:x${singerCount(s)}` : '');
+const scoreKey = s => s.id + (singerCount(s) > 1 ? `:x${singerCount(s)}` : '');
 // Read fresh each time, so another open tab can't wipe out newer scores.
 function allScores() {
   const saved = store.get('scores', null);
@@ -219,14 +202,14 @@ function allScores() {
     store.set('scores', moved);
     return dropFails(moved);
   }
-  const old = fromOldBests(store.get('best', {}), settings.speeds ?? {}, [...SONGS, ...VOCALS, ...mine.map(m => m.sung)]);
+  const old = fromOldBests(store.get('best', {}), settings.speeds ?? {}, [...SONGS, ...VOCALS]);
   store.set('scores', old);
   return old;
 }
 
 const cell = (tag, text, cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
 
-// Difficulty from 1 to 10 as a row of cellos, or music notes for singing, filled up to the level. Songs people add have no level.
+// Difficulty from 1 to 10 as a row of cellos, or music notes for singing, filled up to the level.
 function cellos(level) {
   const row = cell('i', '', `cellos ${singing() ? 'notes ' : ''}${level < 4 ? 'easy' : level < 7 ? 'medium' : 'hard'}`);
   row.style.setProperty('--level', level);
@@ -268,8 +251,8 @@ function openPick() {
   const button = s => {
     const b = cell('button', '', 'song');
     b.type = 'button';
-    b.append(cell('b', s.title), cell('span', s.level ? s.by : `My song, ${s.by}`));
-    if (s.level) b.append(cellos(s.level));
+    b.append(cell('b', s.title), cell('span', s.by));
+    b.append(cellos(s.level));
     if (s.id !== SIGHT) {
       const grades = cell('div', '', 'grades');
       grades.append(...Object.entries(SPEEDS).filter(([, s]) => !s.waits).map(([speed, { label }]) => {
@@ -324,7 +307,6 @@ function drawSetup() {
   $('setupBy').textContent = song.by;
   drawSpeeds('speeds');
   nameButton('start', singing() ? 'Sing' : 'Play', 'C'); $('listen').textContent = 'Hear it first';
-  $('editSong').hidden = !song.mine;
   $('octaveUpRow').hidden = settings.mode !== 'cello'; $('octaveUp').checked = settings.octaveUp;
   $('key').replaceChildren(new Option('As written', ''), ...(ocarina() ? keysFor(song) : KEYS).map(k => new Option(keyLabel(k.sharps, song.minor), k.sharps)));
   $('key').value = chosenKey() ?? '';
@@ -337,7 +319,7 @@ function drawGroup() {
   const n = singerCount();
   $('singersRow').hidden = !singing();
   $('singers').value = String(n); $('singers').disabled = !canSplit(song);
-  $('singersHelp').textContent = !canSplit(song) ? song.mine ? 'Add chords to this song to sing it in parts.' : 'This one is for a single singer.'
+  $('singersHelp').textContent = !canSplit(song) ? 'This one is for a single singer.'
     : n > 1 ? 'Share one mic and stand about the same distance from it. Each singer follows their own staff.' : '';
   $('hearRow').hidden = n < 2;
   const parts = n > 1 ? makeParts(arrangeVocal(song, settings.key), n).parts : [];
@@ -452,50 +434,6 @@ $('goTuner').onclick = async () => {
 };
 $('start').onclick = () => begin(false);
 $('listen').onclick = () => begin(true);
-
-// ---------- my songs ----------
-let editing = null;   // text of the song being edited, or null for a new one
-function edError(message) { $('edError').textContent = message; $('edError').hidden = !message; }
-function openEditor(text) {
-  editing = text;
-  $('edText').value = text ?? TEMPLATE;
-  $('edDelete').hidden = text === null || folder.includes(text);
-  edError('');
-  $('editor').showModal();
-}
-function keepMine(texts) {
-  store.set('mine', texts.filter(t => !folder.includes(t)));
-  loadMine();
-}
-$('addSong').onclick = () => openEditor(null);
-$('editSong').onclick = () => openEditor(mine.find(m => m.sung.id === song.id).text);
-$('edCancel').onclick = () => $('editor').close();
-$('edLoad').onclick = () => $('edFile').click();
-$('edFile').onchange = async e => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  if (file.size > 200000) return edError('That file is too big to be a song file.');
-  $('edText').value = await file.text();
-  try { parseSong($('edText').value); edError(''); } catch (err) { edError(err.message); }
-};
-$('edSave').onclick = () => {
-  const text = $('edText').value;
-  let parsed;
-  try { parsed = parseSong(text); } catch (err) { return edError(err.message); }
-  if (ocarina() && !forOcarina(parsed)) return edError('This tune has too wide a range for a 12-hole ocarina, which covers an octave and a sixth.');
-  const others = mine.filter(m => m.text !== editing);
-  if (others.some(m => m.sung.id === parsed.id)) return edError(`You already have a song called "${parsed.title}". Change the title, or edit that one.`);
-  keepMine([...others.map(m => m.text), text]);
-  if (!mine.some(m => m.sung.id === parsed.id) || !folder.includes(text) && !store.get('mine', []).includes(text)) return edError('This browser is blocking storage, so the song can\'t be saved.');
-  store.set(slot(), parsed.id);
-  $('editor').close(); recallSong(); openSetup();
-};
-$('edDelete').onclick = () => {
-  if (!confirm('Delete this song from this browser? This can\'t be undone.')) return;
-  keepMine(mine.filter(m => m.text !== editing).map(m => m.text));
-  $('editor').close(); recallSong(); openPick();
-};
 
 // ---------- playing ----------
 let game = null, starting = false;
@@ -889,7 +827,7 @@ let tick = 0;
 function loop() {
   requestAnimationFrame(loop);
   if (screen === 'play' && game && !game.paused && ctx.state === 'running') step();
-  else if (keys && !starting && !$('editor').open && stream?.active && ctx?.state === 'running') listenForStrings();
+  else if (keys && !starting && stream?.active && ctx?.state === 'running') listenForStrings();
   else if (matching && stream?.active && ctx.state === 'running') listenForMatch();
   else if (screen === 'tuner' && stream?.active && ctx?.state === 'running' && tick++ % 4 === 0) showTuner($('menuTuner'), hear().midi);
 }
@@ -1095,7 +1033,7 @@ $('quit').onclick = leave;
 $('back').onclick = openPick;
 $('again').onclick = () => begin(false);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && goBack[screen] && !$('editor').open && e.target.tagName !== 'SELECT') goBack[screen]();
+  if (e.key === 'Escape' && goBack[screen] && e.target.tagName !== 'SELECT') goBack[screen]();
   if (screen !== 'play') return;
   if (e.key === 'Escape') return leave();
   if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePause(); }

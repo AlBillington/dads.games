@@ -117,6 +117,36 @@ const RAW = [
     score: [{ on: 'cello', gain: 1.25, keys: true, line: `f E3:6 | R:3 | D3:3 | E3:6 | R:3 | A2:3 | B2:3 | E2:3 |
       G2:3 | D3:6 | R:3 | C3:6 | R:3 | A2:3 | G2:3 | E2:3` }],
   },
+  {
+    // No words, so singers see the note names.
+    id: 'my-once-upon-a-december:sung', style: 'waltz',
+    title: 'Once Upon a December', by: 'Flaherty and Ahrens', level: 5, bpm: 124, beatsPerBar: 3, sharps: 2, minor: true,
+    chords: `Bm | F#7/C# | B7/D# | Em | Em/G | Bm/F# | Em/G | Bm/F# |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | F#7/A# | Bm |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/F# | Em/C# | F#7 | G/B | B7/D# |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/D | C#7/G# | C#7/G# | F#7 | F#7 |
+           Bm | F#7/C# | B7/D# | Em | Em/G | Bm/F# | Em/G | F#7 |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | C#7/E# | F#7 |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | F#7/A# | Bm |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/F# | Em/C# | F#7 | G/B | B7/D# |
+           D/E:2 Em:1 | D/B:2 Em/B:1 | G/B | Bm/D | C#7/G# | C#7/G# | F#7 | F#7 |
+           Bm | F#7/C# | B7/D# | Em | Em/G | Bm/F# | Em/G | F#7 |
+           Bm | F#7/C# | B7/D# | E | Em/G | Bm/F# | F#7/A# | B7/A |
+           Em | Em/B | G/B | Bm/G# | Bm/G# | Em/G | Bm/F# | F#7 | F#7 | Bm`,
+    phrases: '1 9 17 25 33 41 49 57 65 73 81 89',
+    text: `F#4:2 G4 | F#4:3 | A4:2 G4 | E4:3 | G4:2 E4 | F#4 D4:1.5 B3:.5 | E4:3 | F#4:3 |
+           F#4:2 G4 | F#4:3 | F#4:2 B4 | E4:3 | G4:2 E4 | F#4:1.5 D4:.5 B3 | C#4:2 D4 | B3:3 |
+           A4:2 G4 | A4:2 G4 | G4:2 F#4 | F#4:3 | G4:2 F#4 | F#4 A4 G4 | G4:2 F#4 | F#4:3 |
+           A4:2 G4 | A4:2 G4 | G4:2 F#4 | F#4:2 D4 | C#4:2 D4 | C#4:2 D4 | F#4:3 | R:3 |
+           F#4:2 G4 | F#4:3 | A4:2 G4 | E4:3 | G4:2 E4 | F#4:1.5 D4:.5 B3 | E4:3 | F#4:3 |
+           F#4:2 G4 | F#4:3 | F#4:2 B4 | E4:3 | G4:2 E4 | F#4:1.5 D4:.5 B3 | C#4:3 | F#4:3 |
+           F#4:2 G4 | F#4:3 | F#4:2 B4 | E4:3 | G4:2 E4 | F#4:1.5 D4:.5 B3 | C#4:2 D4 | B3:3 |
+           A4:2 G4 | A4:2 G4 | G4:2 F#4 | F#4:3 | G4:2 F#4 | F#4 A4 G4 | G4:2 F#4 | F#4:3 |
+           A4:2 G4 | A4:2 G4 | G4:2 F#4 | F#4:2 D4 | C#4:2 D4 | C#4:2 D4 | F#4:3 | R:3 |
+           F#4:2 G4 | F#4:3 | A4:2 G4 | E4:3 | G4:2 E4 | F#4:1.5 D4:.5 B3 | E4:3 | F#4:3 |
+           F#4:2 G4 | F#4:3 | F#4:2 B4 | E4:3 | G4:2 E4 | F#4:1.5 D4:.5 B3 | C#4:2 D4 | F#4:3 |
+           G4:2 A4 | G4:3 | G4:2 F#4 | B4:3 | R:3 | G4:2 E4 | F#4:1.5 D4:.5 B3 | C#4:3 | A#4:3 | B4:3`,
+  },
   QUEEN,
 ];
 
@@ -133,7 +163,7 @@ export function addWords(song) {
 }
 
 export const VOCALS = RAW.map(raw => compile(raw));
-VOCALS.forEach(addWords);
+VOCALS.filter(s => s.words).forEach(addWords);
 export const arrangeVocal = (song, sharps) => {
   const moved = compile(song.raw, sharps ?? song.raw.sharps);
   return moved.words ? addWords(moved) : moved;

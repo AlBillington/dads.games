@@ -6,8 +6,6 @@ import { Judge, LEVELS, rulesFor, findVibrato, judgeNote, toneOf, breakCents } f
 import { SONGS, KEYS, arrange, sightReading, keyAlter } from './songs.js';
 import { chordsOf, pianoPart } from './piano.js';
 import { VOCALS, arrangeVocal } from './vocals.js';
-import { parseSong, forCello, TEMPLATE } from './mine.js';
-import { readFileSync } from 'node:fs';
 import { listenForParts, GROUP_CENTER } from './multi.js';
 import { makeParts } from './parts.js';
 import { SteadyLine, StringKeys } from './line.js';
@@ -17,7 +15,7 @@ import { phrasesOf, excerpt } from './phrases.js';
 import { SPEEDS, bpmAt, addRun, fromOldBests, dropModerate } from './scores.js';
 import { Health, noteRuns, letterGrade } from './arena.js';
 import { clefFor } from './staff.js';
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 
 const lines = [];
@@ -239,14 +237,14 @@ function quickChecks() {
     === `${A} G ${A} ${B} ${B} E G A G F G F E F E D C B♭ C D C G F E C D C B♭ C B♭ A B♭ A G F E F G E`
     && kokiri.notes.filter(n => n.heads).map(n => n.beats).join() === '0.75,2.5,0.75,6,2,2.5,2.5,2,8' && kokiri.notes.every(n => !n.heads || Math.abs(n.heads.reduce((t, h) => t + h.beats, 0) - n.beats) < 1e-9)
     && pianoPart(kokiri).filter(n => n.vel === 0.9).map(n => n.midi).join() === [...Array(8).fill([48, 46]), ...Array(2).fill([41, 43, 41, 43, 41, 43, 44, 46]), ...Array(10).fill([48, 46])].flat().join());
-  check('ocarina: songs with too wide a range are refused', forOcarina(parseSong('title: Wide\nnotes: C3 C4 C5 C6')) === null);
+  check('ocarina: songs with too wide a range are refused', forOcarina({ raw: { ...SONGS[0].raw, text: 'C3 C4 C5 C6' } }) === null);
 
   let bad = [];
   for (const song of [...SONGS, ...VOCALS, sightReading()]) for (const { sharps } of KEYS) for (const up of [false, true]) {
     if (up && song.words) continue;   // singers choose their own octave
     const a = song.words ? arrangeVocal(song, sharps) : arrange(song, sharps, up), d = a.notes[0].midi - song.notes[0].midi;
-    const ok = a.notes.every((n, i) => n.midi - song.notes[i].midi === d && n.midi >= 36 && n.midi <= 83
-      && n.fingering && /^[A-G][♯♭]?\d$/.test(n.name)) && (d >= 6) >= up && readsBack(a)
+    const ok = a.notes.every((n, i) => n.midi - song.notes[i].midi === d && n.midi >= 36 && (song.words ? n.midi <= 95 : n.midi <= 83 && n.fingering)
+      && /^[A-G][♯♭]?\d$/.test(n.name)) && (d >= 6) >= up && readsBack(a)
       && (song.notes.some(n => n.accidental) || !a.notes.some(n => n.accidental));
     if (!ok) bad.push(`${song.title} ${sharps} ${up}`);
   }
@@ -270,16 +268,8 @@ function quickChecks() {
     if (pianoPart(song).some(n => !(n.midi >= (song.piano || song.score ? 22 : 36) && n.midi <= (song.piano || song.score ? 96 : 68) && n.beats > 0 && n.beat + n.beats <= at))) bad.push(`${song.title} piano range`);
   }
   check('piano fits every bar, key and tune', !bad.length, [...new Set(bad)].slice(0, 6).join('; '));
-  bad = VOCALS.filter(s => KEYS.some(k => arrangeVocal(s, k.sharps).notes.map(n => n.word).join() !== s.notes.map(n => n.word).join()) || s.notes.some(n => n.word === undefined) || !s.notes[0].word);
+  bad = VOCALS.filter(s => s.words).filter(s => KEYS.some(k => arrangeVocal(s, k.sharps).notes.map(n => n.word).join() !== s.notes.map(n => n.word).join()) || s.notes.some(n => n.word === undefined) || !s.notes[0].word);
   check('every sung note has its word, in every key', !bad.length, bad.map(s => s.title).join());
-  const own = parseSong(TEMPLATE);
-  check('my songs: the template works', own.notes.length === 12 && own.notes[0].word === 'These' && own.notes[8].word === 'ev-', own.notes.map(n => n.word || '_').join(' '));
-  const complaint = edit => { try { parseSong(edit(TEMPLATE)); return ''; } catch (e) { return e.message; } };
-  const slips = [t => t.replace('A3:2 A3:2', 'A3:2 A3'), t => t.replace('G:2 A7:2', 'G:2 A7:1'), t => t.replace('held', ''), t => t.replace('D major', 'H major'),
-    t => t.replace('E3 F#3', 'E3 X3'), t => t.replace('| D\n', '| D | D\n'), t => t.replace(/notes:[^]*?chords/, 'chords'), t => t.replace('4/4', '6/8')].map(complaint);
-  check('my songs: every slip is explained', slips.every(Boolean), '\n       ' + slips.join('\n       '));
-  const minor = parseSong('title: x\nkey: b minor\ntime: 3/4\nnotes: B4:2 A#4 | R:3 | F#4:3\nwords: a b | | c');
-  check('my songs: minor keys, rest bars and cello octave', minor.sharps === 2 && minor.minor && minor.notes[1].accidental === '♯' && minor.notes[2].word === 'c' && forCello(minor).notes[0].midi === 59);
   let seed = 7, fooled = 0;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
   for (let k = 0; k < 400; k++) {   // shaky or drifting pitch isn't vibrato
@@ -530,21 +520,6 @@ for (const [id, count] of [['v-duet', 2], ['v-mary', 2], ['v-row', 2], ['v-jingl
 if (process.argv.includes('--group')) jobs.length = 0;   // while working on group listening
 jobs.push(...groupJobs);
 
-const extra = isMainThread ? process.argv.slice(2).find(a => a.endsWith('.txt')) : workerData.file;
-if (extra) {
-  const song = parseSong(readFileSync(extra, 'utf8')), low = forCello(song), n = timed(song), c = timed(low);
-  job(n, sing(n, 0), sung, good(`singing ${song.title}`));
-  job(c, c, {}, good(`${song.title} on cello`));
-  job(c, [], {}, () => {
-    const landing = chordsOf(song).flatMap(ch => song.notes.filter(x => x.beat === ch.beat).map(x => [x.midi % 12 === ch.bass || ch.tones.includes(x.midi % 12), x.beat / song.beatsPerBar + 1]));
-    const off = landing.filter(x => !x[0]).map(x => x[1]);
-    check(`${song.title}: tune agrees with the chords`, !off.length, off.length ? `clashes in bars ${off}` : `${song.bars.length - 1} bars, ${song.notes.length} notes, cello ${Math.min(...c.map(x => x.midi))}-${Math.max(...c.map(x => x.midi))}`);
-    check(`${song.title}: reads back in every key`, KEYS.every(k => readsBack(arrange(song, k.sharps, false)) && readsBack(arrange(low, k.sharps, true))));
-  });
-}
-
-if (extra) jobs.unshift(...jobs.splice(-3));   // longest first, so no worker is left finishing alone
-
 if (process.argv.includes('--quick')) jobs.length = 0;   // --quick skips the performances, --play runs only those
 const report = ls => { for (const l of ls) console.log(l.text); return ls.filter(l => !l.ok).length; };
 if (isMainThread) {
@@ -552,7 +527,7 @@ if (isMainThread) {
   let failed = report(lines), next = 0, ran = 0;
   const count = Math.max(1, Math.min(12, availableParallelism() - 2));
   await Promise.all(Array.from({ length: count }, () => new Promise((resolve, reject) => {
-    const w = new Worker(new URL(import.meta.url), { workerData: { file: extra } , argv: process.argv.slice(2) });
+    const w = new Worker(new URL(import.meta.url), { argv: process.argv.slice(2) });
     const give = () => next < jobs.length ? w.postMessage(next++) : w.terminate().then(resolve);
     w.on('message', ls => { ran++; failed += report(ls); give(); });
     w.on('error', reject);

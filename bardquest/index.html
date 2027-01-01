@@ -132,13 +132,8 @@ kbd.string i.on{width:5px;border-radius:2px;opacity:1}
 .check{display:flex;gap:10px;align-items:flex-start}
 .check input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent);flex:none}
 .check small{display:block;color:var(--dim)}
-dialog{width:min(760px,94vw);max-height:92vh;background:var(--bg);color:var(--text);border:1px solid var(--edge);border-radius:12px;padding:24px}
-dialog::backdrop{background:rgba(4,6,18,.75)}
-dialog p{margin:10px 0}
-dialog .help{color:var(--dim);font-size:.92rem}
-dialog textarea{width:100%;height:42vh;background:var(--well);color:var(--text);border:1px solid var(--edge);border-radius:8px;padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace;margin-bottom:12px}
 #error{max-width:640px;margin:20px auto 0!important}
-#edError,#error{background:var(--error);border:1px solid var(--bad);border-radius:8px;padding:12px 14px;margin:0}
+#error{background:var(--error);border:1px solid var(--bad);border-radius:8px;padding:12px 14px;margin:0}
 
 .tuner{display:flex;align-items:center;gap:14px}
 .tuner output{font:800 1.9rem/1 "Bodoni Moda",Georgia,serif;width:3.2ch;flex:none}
@@ -251,7 +246,7 @@ summary{cursor:pointer;font-size:1.1rem;font-weight:800;font-style:italic;paddin
 </main>
 
 <main id="pick" class="screen" hidden>
-  <div class="bar"><button id="pickBack">Back</button><h1 id="pickTitle"></h1><button id="addSong">Add a song</button></div>
+  <div class="bar"><button id="pickBack">Back</button><h1 id="pickTitle"></h1></div>
   <p class="lead" id="intro"></p>
   <div class="field" id="ocarinaRow" hidden><label for="ocarina">Your ocarina</label><select id="ocarina"></select><small>Fingerings stay the same. The notes, piano and listening change to match.</small></div>
   <div id="matchRow" hidden><button id="match">Match my ocarina</button><p id="matchNote" role="status"></p></div>
@@ -262,7 +257,7 @@ summary{cursor:pointer;font-size:1.1rem;font-weight:800;font-style:italic;paddin
   <div class="bar"><button id="setupBack">Back<kbd data-string="A"></kbd></button><h1 id="setupTitle"></h1><button id="setupOptions">Options</button></div>
   <p class="lead" id="setupBy"></p>
   <div id="speeds" class="speeds" role="group" aria-label="Speed"></div>
-  <div class="row"><button class="main" id="start">Play</button><button id="listen">Hear it first</button><button id="editSong" hidden>Edit this song</button></div>
+  <div class="row"><button class="main" id="start">Play</button><button id="listen">Hear it first</button></div>
   <div class="panel">
     <div class="field" id="singersRow"><label for="singers">Singers</label><select id="singers"><option value="1">1</option><option value="2">2 (duet)</option><option value="3">3 parts</option><option value="4">4 parts</option></select><small id="singersHelp"></small></div>
     <details id="more"><summary id="moreLabel"></summary>
@@ -311,16 +306,6 @@ summary{cursor:pointer;font-size:1.1rem;font-weight:800;font-style:italic;paddin
   </div>
   <p id="credit">Piano: <a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, trimmed and filtered as it plays. Orchestra: <a href="https://versilian-studios.com/vsco-community/">VSCO 2 Community Edition</a>, with <a href="https://freesound.org/people/flcellogrl/packs/12408/">cello by flcellogrl</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, collected by <a href="https://github.com/nbrosowsky/tonejs-instruments">Nicholaus Brosowsky</a>, trimmed and looped.</p>
 </main>
-
-<dialog id="editor" aria-labelledby="edTitle">
-  <h2 id="edTitle">My song</h2>
-  <p>Load a song file or type one here. It stays in this browser and isn't uploaded anywhere.</p>
-  <p class="help"><b>F#3:1.5</b> is a note and its length in beats (1 if left out). <b>R</b> is a rest and <b>|</b> ends a bar. In the words, <b>-</b> joins syllables and <b>_</b> holds the last one. Chords and words are optional.</p>
-  <textarea id="edText" spellcheck="false" aria-label="Song"></textarea>
-  <p id="edError" role="alert" hidden></p>
-  <div class="row"><button class="main" id="edSave">Save song</button><button id="edLoad">Load a file</button><button id="edDelete">Delete</button><button id="edCancel">Cancel</button></div>
-  <input type="file" id="edFile" accept=".txt,text/plain" hidden>
-</dialog>
 
 <main id="play" hidden>
   <div id="shout" role="status" hidden></div>
